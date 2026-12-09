@@ -34,8 +34,11 @@ class M1ConfigTests(unittest.TestCase):
         self.assertEqual(exchange.get("secret", ""), "")
 
     def test_remote_controls_disabled_for_m1(self):
-        self.assertIs(self.config["telegram"]["enabled"], False)
-        self.assertIs(self.config["api_server"]["enabled"], False)
+        # Keep unused sections absent: current Freqtrade schema requires
+        # credentials for Telegram and API server configuration objects even
+        # when their enabled flag is false.
+        self.assertFalse(self.config.get("telegram", {}).get("enabled", False))
+        self.assertFalse(self.config.get("api_server", {}).get("enabled", False))
 
 
 if __name__ == "__main__":

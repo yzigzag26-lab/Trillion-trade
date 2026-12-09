@@ -8,6 +8,5 @@ services:
     command: >
       trade
       --config /freqtrade/user_data/config.json
-      --strategy-path /freqtrade/user_data/strategies
       --strategy ScalpConsensus
     # Deliberately no ports, exchange credentials, or live-trading override.
