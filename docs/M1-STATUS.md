@@ -27,12 +27,16 @@
 | JSON syntax | **PASSED** | `python -m json.tool user_data/config.json`. |
 | Freqtrade config validation | **PASSED** | `.venv/bin/freqtrade show-config --config user_data/config.json` exited successfully and showed `dry_run: true`, spot mode, five configured pairs, and max-open-trades 3. |
 | Strategy discovery | **PASSED** | `.venv/bin/freqtrade list-strategies --config user_data/config.json` found `ScalpConsensus` with status `OK`, with no duplicate. |
-| Binance public market-data access | **FAILED in this sandbox** | Freqtrade/CCXT could not connect to `https://api.binance.com/api/v3/exchangeInfo` (connection/TLS reset). No credentials were used. |
-| Small historical candle download | **FAILED / no data saved** | Attempted one day of BTC/USDT 5m data with Freqtrade `download-data`; exchange market loading failed because Binance was unreachable. The 180-day target was not attempted. |
-| Dry-run trade startup | **FAILED to complete** | `freqtrade trade --config user_data/config.json --strategy ScalpConsensus --dry-run` entered `dry_run` mode and logged the 3-trade cap, then stopped because Binance markets could not load. No orders were placed. |
+| Binance DNS resolution (latest 2026-12-09 check) | **PASSED** | `getent ahosts api.binance.com` resolved `18.238.229.202`; not a DNS failure. |
+| Public Binance HTTPS / ping (latest check) | **FAILED** | `curl` returned `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL`; CCXT returned `NetworkError` before receiving any HTTP response. |
+| BTC/USDT public ticker (latest check) | **FAILED** | CCXT public `ticker/price?symbol=BTCUSDT` request returned `NetworkError`; no ticker value received. |
+| BTC/USDT 5m OHLCV sample (latest check) | **FAILED** | CCXT public `klines?symbol=BTCUSDT&interval=5m&limit=3` request returned `NetworkError`; zero candles received. |
+| Freqtrade Binance market metadata (latest check) | **FAILED** | `freqtrade list-markets --config user_data/config.json --base BTC --quote USDT` failed to load `/api/v3/exchangeInfo`, exit code 2 (`ConnectionResetError` / `ExchangeNotAvailable`). |
+| Small historical candle download | **FAILED / no data saved** | Earlier one-day BTC/USDT 5m Freqtrade `download-data` attempt failed at market loading. The 180-day target was not attempted. |
+| Dry-run trade startup | **BLOCKED / NOT TESTED in latest check** | This check skipped startup because its prerequisite—public Binance connectivity—failed. In an earlier session, startup entered `dry_run` mode and logged the 3-trade cap, then failed because Binance markets could not load. No orders were placed. |
 | Docker image / Compose smoke test | **NOT TESTED** | Docker CLI/daemon is not available in this sandbox. |
 
-The dry-run option was explicit on the startup attempt, and the checked-in config retains `dry_run: true`. This does not constitute a successful live-running service: exchange connectivity blocked initialization.
+The 2026-12-09 detailed endpoint probes and raw errors are recorded in [`CHATGPT-HANDOFF.md`](CHATGPT-HANDOFF.md). DNS resolves, while TLS connections are reset before an HTTP response; this is consistent with sandbox egress filtering rather than a DNS issue. No workaround was attempted. The checked-in config still has `dry_run: true`; the earlier dry-run attempt did not become a running service because exchange metadata could not load.
 
 ## Reproduce locally in Linux
 
