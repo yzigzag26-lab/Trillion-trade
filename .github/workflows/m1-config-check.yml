@@ -20,7 +20,18 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install pinned Freqtrade runtime
+        run: python -m pip install --requirement requirements-m1.txt
       - name: Validate paper configuration invariants
         run: python -m unittest discover -s tests -v
       - name: Validate JSON syntax
         run: python -m json.tool user_data/config.json > /dev/null
+      - name: Validate configuration with Freqtrade
+        run: freqtrade show-config --config user_data/config.json > /dev/null
+      - name: Discover the M1 strategy
+        shell: bash
+        run: |
+          set -euo pipefail
+          freqtrade list-strategies --config user_data/config.json --no-color | tee /tmp/m1-strategies.txt
+          grep -q 'ScalpConsensus' /tmp/m1-strategies.txt
+          ! grep -q 'DUPLICATE NAME' /tmp/m1-strategies.txt
