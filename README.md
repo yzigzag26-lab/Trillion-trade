@@ -10,6 +10,7 @@ Trillion-trade is a crypto market-analysis and paper-trading signal system deliv
 
 - [PRD v1.1 — 72-hour MVP product requirements](docs/PRD-v1.1.md)
 - [TAD v1.1 — 72-hour MVP technical architecture](docs/TAD-v1.1.md)
+- [Dual Intelligence Architecture Addendum — post-MVP enhancement](docs/DUAL-INTELLIGENCE-ADDENDUM.md)
 - [72-hour implementation plan](docs/72-HOUR-PLAN.md)
 - [Milestones and acceptance gates](docs/MILESTONES.md)
 
@@ -34,4 +35,4 @@ The 1% / 3-trade / 3%-daily values are the explicit **72-hour paper-test configu
 
 ## Repository status
 
-The 72-hour plan is the active MVP scope. The broader PRD/TAD v1.0 vision is retained as the long-term product direction, while these v1.1 documents define what is actually built in the first 72 hours.
+The 72-hour plan is the active MVP scope. The broader PRD/TAD v1.0 vision is retained as the long-term product direction, while these v1.1 documents define what is actually built in the first 72 hours. The dual-intelligence addendum is an additive post-MVP design reference only; it does not change current milestones or implementation gates.
