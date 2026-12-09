@@ -197,3 +197,12 @@ The LLM cannot set signal direction, price levels, size, risk, confidence or pro
 ## 13. Deferred architecture from TAD v1.0
 
 The following remain part of the long-term design, not the 72-hour implementation: OKX independent verification and controlled failover; dynamic top-five asset ranking; futures data and simulation; independent market-data pipeline; broad multi-timeframe strategy library; correlation-adjusted dynamic weighting; calibrated outcome probability; adaptive learning, champion/challenger and FreqAI; custom PostgreSQL event/audit architecture. Reintroduce each only through a versioned design and test plan.
+
+
+## 14. Additive dual-intelligence architecture (post-MVP)
+
+A separate design addendum, [Dual Intelligence Architecture Addendum](DUAL-INTELLIGENCE-ADDENDUM.md), records a Colt AI-inspired enhancement without replacing the current architecture.
+
+The proposed future design adds two cooperating but distinct analytical responsibilities: Core A identifies candidate opportunities and records evidence; Core B independently validates regime, data quality, market conditions, and evidence reliability. The existing ScalpConsensus and deterministic risk engine retain final authority. Initially Core B is deterministic/rule-based; no second ML model is required.
+
+This is post-MVP design only. It does not alter M1-M9, the active 72-hour plan, the Binance/CCXT adapter, Freqtrade, configured pairs/timeframes, or dry-run safety. The current ScalpConsensus placeholder remains fail-closed. See the addendum for boundaries, evaluation stages, and future acceptance criteria.
