@@ -1,0 +1,13 @@
+services:
+  freqtrade:
+    image: freqtradeorg/freqtrade:stable
+    container_name: trillion-trade-paper
+    restart: unless-stopped
+    volumes:
+      - ./user_data:/freqtrade/user_data
+    command: >
+      trade
+      --config /freqtrade/user_data/config.json
+      --strategy-path /freqtrade/user_data/strategies
+      --strategy ScalpConsensus
+    # Deliberately no ports, exchange credentials, or live-trading override.
