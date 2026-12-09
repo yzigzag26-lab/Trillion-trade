@@ -1,0 +1,26 @@
+name: M1 paper configuration checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  config-safety:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate paper configuration invariants
+        run: python -m unittest discover -s tests -v
+      - name: Validate JSON syntax
+        run: python -m json.tool user_data/config.json > /dev/null
