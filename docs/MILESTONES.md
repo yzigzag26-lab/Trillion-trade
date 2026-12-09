@@ -39,7 +39,7 @@ This is the execution checklist for the first 72-hour MVP. Each milestone has a 
 ## Day 3 — Telegram and deployment
 
 ### M7. Telegram delivery and authorization
-**Tasks:** Configure Telegram; allowlist owner ID; format paper signal; smoke-test status, profit, stop and start commands.
+**Tasks:** Configure Freqtrade's built-in Telegram integration (using a BotFather-created bot token); allowlist owner ID; format paper signal; smoke-test supported status, profit, stop and start commands. No separate custom Telegram bot is built for the MVP.
 
 **Exit gate:** Authorized chat receives a test alert; unauthorized users cannot control the bot; all required fields and UTC/WAT times appear.
 
