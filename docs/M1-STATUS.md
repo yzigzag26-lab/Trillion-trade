@@ -65,3 +65,26 @@ Do not add exchange keys or enable live trading. The API server and Telegram int
 3. Download and inspect the requested 180-day research dataset after access is available; no data coverage claims are made here.
 
 No strategy, risk architecture, pair set, or market type was changed. `ScalpConsensus` intentionally produces no entry signals pending later research and strategy milestones.
+
+## Public exchange market-data investigation — 2026-12-09
+
+This addendum follows the existing Binance check and does not change the configured exchange. The pinned runtime was recreated in the ignored `.venv`: Python 3.11.2, Freqtrade 2026.9, CCXT 4.5.97. Requests used public unauthenticated endpoints only; no account or order APIs were called.
+
+| Check | Result | Evidence |
+|---|---|---|
+| Freqtrade/CCXT runtime | **PASSED** | `.venv` installed successfully from `requirements-m1.txt`; Freqtrade reports 2026.9 and CCXT 4.5.97. |
+| OKX and Kraken adapter capability | **PASSED** | CCXT 4.5.97 exposes `fetchMarkets`, `fetchOHLCV`, and `5m` for both `okx` and `kraken`. This confirms client support only, not exchange reachability or market status. |
+| Freqtrade adapter recognition | **PASSED** | `freqtrade list-markets --exchange okx --trading-mode spot ...` and Kraken equivalent each logged that the exchange is officially supported and selected its exchange class. |
+| DNS resolution | **PASSED** | `www.okx.com` resolved to `172.64.144.82`; `api.kraken.com` resolved to `104.16.14.28`. `getent ahosts api.okx.com` returned no address in this check. |
+| Direct OKX public REST connectivity | **FAILED** | HTTPS requests to `www.okx.com/api/v5/public/time`, `/api/v5/public/instruments?instType=SPOT`, and `/api/v5/market/candles?instId=BTC-USDT&bar=5m&limit=3` each ended with curl exit 35, `OpenSSL SSL_connect: SSL_ERROR_SYSCALL`; no HTTP response/body. |
+| Direct Kraken public REST connectivity | **FAILED** | HTTPS requests to `/0/public/Time`, filtered `/0/public/AssetPairs`, and `/0/public/OHLC?pair=XBTUSDT&interval=5` each ended with curl exit 35, `OpenSSL SSL_connect: SSL_ERROR_SYSCALL`; no HTTP response/body. |
+| OKX requested spot pairs: BTC/USDT, ETH/USDT, SOL/USDT, BNB/USDT, XRP/USDT | **NOT TESTED** | OKX instrument metadata could not be fetched. No current market listing/status for any of the five pairs was observed. |
+| Kraken requested spot pairs: BTC/USDT, ETH/USDT, SOL/USDT, BNB/USDT, XRP/USDT | **NOT TESTED** | Kraken AssetPairs could not be fetched in this sandbox check. No current listing/status for any of the five pairs was observed. |
+| OKX sample 5m OHLCV | **FAILED** | Direct public candles request failed at TLS; CCXT/Freqtrade were unable to load OKX spot instruments first. Zero candles received. |
+| Kraken sample 5m OHLCV | **FAILED** | Direct public OHLC request failed at TLS; CCXT/Freqtrade were unable to load Kraken assets first. Zero candles received. |
+| OKX 180-day 5m retrieval through CCXT pagination | **NOT TESTED** | A CCXT `fetch_ohlcv('BTC/USDT', '5m', since=180-days-ago, limit=43200, params={'paginate': True})` attempt could not pass market loading; it raised `NetworkError` at the public instruments request. Zero pages/candles were returned, so historical coverage/pagination is unknown. |
+| Kraken 180-day 5m retrieval through CCXT pagination | **NOT TESTED** | The equivalent CCXT request failed while loading Kraken's public `/0/public/Assets` metadata. Zero pages/candles were returned, so no actual pagination test completed. Freqtrade's published Kraken note documents a 720-candle OHLC history limit and recommends `--dl-trades` for longer backtests; this is background documentation, not a successful retrieval here: <https://www.freqtrade.io/en/stable/exchanges/>. |
+
+The exact commands, endpoints, Freqtrade errors, and interpretation are in [`CHATGPT-HANDOFF.md`](CHATGPT-HANDOFF.md), under “OKX primary / Kraken backup public market-data investigation”. The observed TLS resets affect both venues in this sandbox and prevent reaching the requested application-level checks; they do not establish that either exchange is down or that the pair markets are unavailable. No proxy, alternate endpoint, or network-policy workaround was attempted.
+
+The checked-in `user_data/config.json` remains Binance spot with `dry_run: true` and the original five-pair whitelist. The Freqtrade `list-markets --exchange ...` invocations used a command-line exchange override for diagnostics only; no configuration file was edited. No data was downloaded or saved.
