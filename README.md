@@ -1,0 +1,37 @@
+# Trillion-trade
+
+**AI Crypto Scalping Signal Bot — 72-hour paper-trading MVP**
+
+Trillion-trade is a Telegram-delivered crypto market-analysis and paper-trading signal system. The first build is deliberately narrow: Binance spot data, five fixed USDT pairs, a 5-minute strategy timeframe, 15-minute trend/regime context, Freqtrade, and dry-run only.
+
+> **Safety boundary:** paper trading only. Keep `dry_run: true`. Do not configure exchange trading or withdrawal permissions. No live order execution is part of this project.
+
+## Documentation
+
+- [PRD v1.1 — 72-hour MVP product requirements](docs/PRD-v1.1.md)
+- [TAD v1.1 — 72-hour MVP technical architecture](docs/TAD-v1.1.md)
+- [72-hour implementation plan](docs/72-HOUR-PLAN.md)
+- [Milestones and acceptance gates](docs/MILESTONES.md)
+
+## Baseline decisions
+
+| Area | 72-hour MVP |
+|---|---|
+| Framework | Freqtrade |
+| Exchange/data | Binance spot via Freqtrade/CCXT |
+| Pairs | BTC/USDT, ETH/USDT, SOL/USDT, BNB/USDT, XRP/USDT |
+| Main timeframe | 5m |
+| Context timeframe | 15m |
+| Mode | Dry-run / paper wallet |
+| Risk simulation | 1% virtual-wallet risk per trade; max 3 open paper trades; 3% daily loss stop |
+| Strategy | Top 3 eligible free strategies after cost-aware validation, combined in ScalpConsensus |
+| Consensus | At least 2 eligible strategies agree at candle close |
+| AI | Optional short explanation only; never sets numeric signal fields |
+| Delivery | Telegram |
+| Deferred | OKX cross-check, dynamic top-five selection, futures simulation, adaptive weights/FreqAI, calibrated probability |
+
+The 1% / 3-trade / 3%-daily values are the explicit **72-hour paper-test configuration** from the build brief. They are not real-money recommendations or permanent product-wide defaults. Keep them configurable and review them before any later paper-test phase. Confidence is reported as evidence quality; no arbitrary minimum confidence filter is introduced in this MVP.
+
+## Repository status
+
+The 72-hour plan is the active MVP scope. The broader PRD/TAD v1.0 vision is retained as the long-term product direction, while these v1.1 documents define what is actually built in the first 72 hours.
