@@ -164,3 +164,86 @@ If Binance access still fails, report the exact egress/connection error; do not 
 ## Branch and handoff workflow
 
 The prior M1 PR is merged. In the new Arena session, continue only on the active branch named in the latest Arena branch note. Do not recreate or push to a different branch. If more work is requested, validate it, commit to that active branch, push it, and open a PR against `main`; merge only when explicitly requested. Do not claim CI or runtime checks passed without checking their current results.
+
+## OKX primary / Kraken backup public market-data investigation — 2026-12-09
+
+### Scope and safety
+
+- Tested OKX first, then Kraken as backup, against public unauthenticated market-data endpoints only.
+- No API keys, accounts, private endpoints, order endpoints, live trading, or real orders were used.
+- No project exchange/configuration or architecture changes were made. `user_data/config.json` remains Binance spot, fixed five-pair whitelist, and `dry_run: true`.
+- The Freqtrade `list-markets` checks supplied `--exchange okx` / `--exchange kraken` as command-line diagnostic overrides. They did not edit the checked-in config.
+- This work was performed on the active Arena branch. It is already separate from `main`; no branch was created or switched.
+
+### Runtime and adapter support
+
+Recreated the ignored `.venv` from `requirements-m1.txt` (installation succeeded). Runtime: Python 3.11.2, Freqtrade 2026.9, CCXT 4.5.97. In CCXT 4.5.97, both `okx` and `kraken` report `fetchMarkets=True`, `fetchOHLCV=True`, and a supported `5m` timeframe. Freqtrade's two `list-markets` commands recognized each venue as officially supported and selected the `Okx` / `Kraken` adapter classes. These are **PASSED** software-support checks only; they do not prove API connectivity, pair availability, or data retrieval.
+
+### Test matrix
+
+| Test | Result | Evidence |
+|---|---|---|
+| OKX DNS | **PASSED** | `getent ahosts www.okx.com` returned `172.64.144.82`. `getent ahosts api.okx.com` returned no address; CCXT's configured public host is `www.okx.com`. |
+| OKX public endpoint connectivity | **FAILED** | `curl` to public time, spot instruments, and BTC 5m candles each failed with exit 35: `OpenSSL SSL_connect: SSL_ERROR_SYSCALL` to `www.okx.com:443`; no HTTP status/body. |
+| OKX requested pairs (BTC, ETH, SOL, BNB, XRP / USDT) | **NOT TESTED** | Could not retrieve `/api/v5/public/instruments?instType=SPOT`; therefore no per-pair market status was verified. |
+| OKX sample 5m candle retrieval | **FAILED** | Direct candle endpoint failed at TLS. CCXT/Freqtrade market loading failed before CCXT could resolve `BTC/USDT`; zero candles received. |
+| OKX 180-day 5m pagination | **NOT TESTED** | A CCXT `fetch_ohlcv` request with `since` 180 days ago, `limit=43200`, and `params={'paginate': True}` failed during initial market loading with `NetworkError` on `/api/v5/public/instruments?instType=SPOT`. No pages or candles returned; actual coverage is unknown. |
+| Kraken DNS | **PASSED** | `getent ahosts api.kraken.com` returned `104.16.14.28`. |
+| Kraken public endpoint connectivity | **FAILED** | `curl` to public Time, filtered AssetPairs, and 5-minute OHLC each failed with exit 35: `OpenSSL SSL_connect: SSL_ERROR_SYSCALL` to `api.kraken.com:443`; no HTTP status/body. |
+| Kraken requested pairs (BTC, ETH, SOL, BNB, XRP / USDT) | **NOT TESTED** | Could not retrieve public AssetPairs through the sandbox; no per-pair status was verified in this run. |
+| Kraken sample 5m candle retrieval | **FAILED** | Direct OHLC endpoint failed at TLS. CCXT/Freqtrade market loading failed before resolving `BTC/USDT`; zero candles received. |
+| Kraken 180-day 5m pagination | **NOT TESTED** | The equivalent CCXT request failed while loading `/0/public/Assets`; no pages/candles returned. Freqtrade's published exchange note documents Kraken's 720-candle OHLC limit and recommends downloading trades for longer backtests (<https://www.freqtrade.io/en/stable/exchanges/>). This documented limitation was not independently exercised in this network-blocked run. |
+
+### Exact direct endpoint probes
+
+OKX:
+
+```text
+https://www.okx.com/api/v5/public/time
+https://www.okx.com/api/v5/public/instruments?instType=SPOT
+https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=5m&limit=3
+```
+
+Kraken:
+
+```text
+https://api.kraken.com/0/public/Time
+https://api.kraken.com/0/public/AssetPairs?pair=XBTUSDT%2CETHUSDT%2CSOLUSDT%2CBNBUSDT%2CXRPUSDT&assetVersion=1
+https://api.kraken.com/0/public/OHLC?pair=XBTUSDT&interval=5
+```
+
+All six curl requests returned the same transport-level error (no exchange HTTP response):
+
+```text
+curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL in connection to <host>:443
+```
+
+Representative Freqtrade/CCXT evidence:
+
+```text
+OKX Freqtrade list-markets:
+Exchange "okx" is officially supported by the Freqtrade development team.
+Using CCXT 4.5.97
+ExchangeNotAvailable: okx GET https://www.okx.com/api/v5/public/instruments?instType=SPOT
+ClientConnectorError: Cannot connect to host www.okx.com:443 ssl:default [None]
+ConnectionResetError
+
+Kraken Freqtrade list-markets:
+Exchange "kraken" is officially supported by the Freqtrade development team.
+Using CCXT 4.5.97
+ExchangeNotAvailable: kraken GET https://api.kraken.com/0/public/Assets
+ClientConnectorError: Cannot connect to host api.kraken.com:443 ssl:default [None]
+ConnectionResetError
+
+CCXT synchronous attempts:
+OKX market discovery / 5m OHLCV / 180d paginated OHLCV:
+NetworkError 'okx GET https://www.okx.com/api/v5/public/instruments?instType=SPOT'
+Kraken market discovery / 5m OHLCV / 180d paginated OHLCV:
+NetworkError 'kraken GET https://api.kraken.com/0/public/Assets'
+```
+
+### Outcome
+
+DNS succeeded for the hosts used by the clients, but TLS connections to both exchanges were reset before an HTTP response. This prevents a reliable market or historical-data conclusion. It does **not** prove that either exchange is down or that any pair is unavailable. There is no verified ticker, market list, sample candle, or 180-day dataset from this run. The requests were not retried through proxies, alternate hosts, or other workarounds.
+
+No change was made to exchange selection, pairs, milestones, strategy, or configuration. Existing Binance settings remain intact and `dry_run: true` is preserved.
