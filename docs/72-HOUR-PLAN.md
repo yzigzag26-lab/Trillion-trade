@@ -1,7 +1,7 @@
 # Trillion-trade — 72-Hour Build Plan
 
 **Baseline date:** 9 December 2026  
-**Objective:** Deliver a working Binance spot paper-trading scalping bot on Telegram within 72 hours using Freqtrade.  
+**Objective:** Deliver a working Binance spot paper-trading scalping bot within 72 hours using Freqtrade, with alerts delivered through Freqtrade's built-in Telegram integration.  
 **Hard boundary:** `dry_run: true`; no live orders or exchange trade/withdrawal permissions.
 
 ## Day 1 — Hours 0–24: Setup, data and strategy research
@@ -57,8 +57,8 @@ These are selection gates for this historical research run, not performance guar
 **Goal:** Bot runs in dry-run on a server and sends paper signals to the authorized Telegram chat.
 
 ### Tasks
-1. Create/configure a Telegram bot and retrieve the owner chat/user ID.
-2. Enable Freqtrade Telegram integration and restrict controls to the owner ID.
+1. Create a Telegram bot with BotFather and configure its token in Freqtrade's built-in Telegram integration; retrieve the owner chat/user ID. This is Freqtrade's Telegram interface, not a separate custom bot implementation.
+2. Enable Freqtrade's built-in Telegram integration and restrict controls to the owner ID.
 3. Format alerts to include pair, direction, entry, stop, target, risk %, regime, agreeing strategies, and UTC/WAT timestamps.
 4. Smoke-test `/status`, `/profit`, `/stop` and `/start` for the installed Freqtrade version.
 5. Optional: connect a FastAPI webhook to an LLM provider for a one- or two-line explanation. It receives facts only; it cannot change numeric fields. Signal delivery must work if the AI provider is down.
