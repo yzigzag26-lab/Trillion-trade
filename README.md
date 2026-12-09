@@ -2,7 +2,7 @@
 
 **AI Crypto Scalping Signal Bot — 72-hour paper-trading MVP**
 
-Trillion-trade is a Telegram-delivered crypto market-analysis and paper-trading signal system. The first build is deliberately narrow: Binance spot data, five fixed USDT pairs, a 5-minute strategy timeframe, 15-minute trend/regime context, Freqtrade, and dry-run only.
+Trillion-trade is a crypto market-analysis and paper-trading signal system delivered through Freqtrade's built-in Telegram integration (not a separate custom Telegram bot). The first build is deliberately narrow: Binance spot data, five fixed USDT pairs, a 5-minute strategy timeframe, 15-minute trend/regime context, Freqtrade, and dry-run only.
 
 > **Safety boundary:** paper trading only. Keep `dry_run: true`. Do not configure exchange trading or withdrawal permissions. No live order execution is part of this project.
 
@@ -27,7 +27,7 @@ Trillion-trade is a Telegram-delivered crypto market-analysis and paper-trading 
 | Strategy | Top 3 eligible free strategies after cost-aware validation, combined in ScalpConsensus |
 | Consensus | At least 2 eligible strategies agree at candle close |
 | AI | Optional short explanation only; never sets numeric signal fields |
-| Delivery | Telegram |
+| Delivery | Freqtrade built-in Telegram integration |
 | Deferred | OKX cross-check, dynamic top-five selection, futures simulation, adaptive weights/FreqAI, calibrated probability |
 
 The 1% / 3-trade / 3%-daily values are the explicit **72-hour paper-test configuration** from the build brief. They are not real-money recommendations or permanent product-wide defaults. Keep them configurable and review them before any later paper-test phase. Confidence is reported as evidence quality; no arbitrary minimum confidence filter is introduced in this MVP.
