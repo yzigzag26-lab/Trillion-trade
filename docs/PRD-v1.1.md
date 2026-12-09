@@ -8,7 +8,7 @@
 
 ## 1. Executive summary
 
-Trillion-trade is a Telegram-delivered crypto scalping analysis bot. The first 72-hour release uses Freqtrade rather than rebuilding market-data ingestion, backtesting, dry-run simulation and Telegram integration from scratch. It consumes Binance spot market data, evaluates a small set of free Freqtrade strategies, validates them against chronological historical data, combines eligible strategies into a regime-aware consensus strategy, and reports paper-trading signals and status through Telegram.
+Trillion-trade is a crypto scalping analysis bot that delivers alerts and supported control commands through Freqtrade's built-in Telegram integration. The first 72-hour release uses Freqtrade rather than rebuilding market-data ingestion, backtesting, dry-run simulation and Telegram integration from scratch. It consumes Binance spot market data, evaluates a small set of free Freqtrade strategies, validates them against chronological historical data, combines eligible strategies into a regime-aware consensus strategy, and reports paper-trading signals and status through Telegram.
 
 The MVP intentionally narrows the broader product vision. It does not attempt to deliver the complete adaptive, multi-exchange, spot-plus-futures platform in 72 hours.
 
@@ -56,7 +56,7 @@ The MVP intentionally narrows the broader product vision. It does not attempt to
 | Regime filter | 15m EMA50/EMA200 and ADX |
 | Consensus | At least 2 eligible strategies agree on same candle close |
 | AI | Optional 1–2 line explanation from supplied facts only |
-| Delivery | Telegram |
+| Delivery | Freqtrade built-in Telegram integration |
 | Deployment | Small non-US VPS per build brief; confirm provider, region and exchange access before deployment |
 
 The 1% per-trade, 3 open-position and 3% daily-stop settings are **MVP paper-simulation parameters explicitly selected in the 72-hour plan**. They must be configurable, visibly documented and reviewed before extending the paper test. They are not recommendations for real-money trading. The owner has not selected a minimum confidence display threshold: show the calculated evidence/confidence information without inventing a cutoff.
@@ -100,7 +100,7 @@ The 1% per-trade, 3 open-position and 3% daily-stop settings are **MVP paper-sim
 - If stop distance, stake size or costs cannot be calculated safely, do not open a simulated position.
 
 ### FR-05 — Telegram
-- Configure the Freqtrade Telegram integration.
+- Use Freqtrade's built-in Telegram integration for alerts and supported control commands; do not build a separate custom Telegram delivery bot for the MVP.
 - Restrict control commands to the owner's Telegram ID.
 - Deliver signal messages showing pair, direction, entry, stop, target, paper risk %, regime, agreeing strategies, timeframe, and UTC plus WAT timestamps.
 - Smoke-test `/status`, `/profit`, `/stop` and `/start`.
