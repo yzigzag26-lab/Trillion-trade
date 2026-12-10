@@ -1,0 +1,14 @@
+name = "signal-scanner"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+# Every minute; each run scans one pair (fits the free plan's 10 ms CPU).
+[triggers]
+crons = ["* * * * *"]
+
+[vars]
+PAIRS = "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT"   # max 5
+BALANCE = "3"        # USDT you trade with; used only for position size in alerts
+MIN_SCORE = "1"
+
+# Secrets: npx wrangler secret put SUPABASE_URL / SUPABASE_SERVICE_KEY / TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID
