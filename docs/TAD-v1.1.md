@@ -75,7 +75,7 @@ Do not commit downloaded candle databases, API tokens, Telegram bot tokens, priv
 
 - Main strategy timeframe: 5m.
 - Informative context timeframe: 15m.
-- The supplied archive includes 1h history for higher-timeframe context/research. The currently specified deterministic regime filter is still based on 15m EMA50/EMA200/ADX; do not claim 1h is an implemented signal filter until its rules and tests are explicitly added.
+- The supplied archive includes 15m and 1h candles for regime evaluation. The defined primary regime classifier uses 15m EMA50/EMA200/ADX; 1h is the higher-timeframe regime context/confirmation input, but its exact confirmation rule must be specified and tested before implementation. The current ScalpConsensus file remains a no-entry placeholder.
 - 1m and 3m are deferred.
 - Evaluate strategy entries on confirmed candle close according to Freqtrade's strategy execution model.
 - Record UTC timestamps in logs and reports. Render WAT (UTC+1) alongside UTC in Telegram.
@@ -180,7 +180,7 @@ The LLM cannot set signal direction, price levels, size, risk, confidence or pro
 
 - [ ] `dry_run: true` verified in active config.
 - [ ] Binance spot only; fixed five-pair whitelist.
-- [ ] 5m main and 15m informative timeframes.
+- [ ] 5m main timeframe; 15m primary regime timeframe and 1h higher-timeframe regime context. The 1h confirmation rule remains to be specified and tested.
 - [ ] Supplied Binance archive ingested and validated for 180-day coverage; first-120/final-60 chronological split preserved.
 - [ ] Imported strategy code reviewed.
 - [ ] Up to three selected strategies meet research gates.
