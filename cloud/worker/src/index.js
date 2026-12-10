@@ -1,5 +1,5 @@
 // Cloudflare Worker: runs every minute on a Cron Trigger (free plan).
-// Data: Binance public feed (data-api.binance.vision), OKX public candles as fallback.
+// Data: Binance public feed first, then MEXC, then OKX (all public, no keys).
 // Signal only. It never connects to an exchange account and never places orders.
 //
 // Secrets (set with `npx wrangler secret put NAME`):
@@ -39,13 +39,36 @@ export async function okxKlines(symbol, interval, limit) {
   return rows.reverse().map((c) => [+c[0], c[1], c[2], c[3], c[4], c[5], +c[0] + MS[interval] - 1]);
 }
 
-// Binance first, OKX if Binance fails. `src` records which one answered.
-async function klines(symbol, interval, limit, src = {}) {
-  try { const k = await binanceKlines(symbol, interval, limit); src.binance = (src.binance || 0) + 1; return k; }
-  catch (e) {
-    console.log(`${symbol} ${interval} ${e.message}, trying OKX`);
-    const k = await okxKlines(symbol, interval, limit); src.okx = (src.okx || 0) + 1; return k;
+// MEXC public klines: same row format as Binance, max 500 per call, closeTime = next open.
+const MEXC = "https://api.mexc.com/api/v3/klines";
+export async function mexcKlines(symbol, interval, limit) {
+  // MEXC ignores endTime unless startTime is also set, so ask for explicit windows, newest first.
+  const step = MS[interval], now = Date.now();
+  let rows = [], end = Math.floor(now / step) * step + step - 1;   // covers the forming candle
+  while (rows.length < limit) {
+    const n = Math.min(500, limit - rows.length), start = end - n * step + 1;
+    const r = await fetch(`${MEXC}?symbol=${symbol}&interval=${interval}&startTime=${start}&endTime=${end}&limit=500`);
+    if (!r.ok) throw new Error(`mexc ${r.status}`);
+    const j = await r.json();
+    if (!Array.isArray(j) || !j.length) break;
+    rows = j.filter((c) => !rows.length || c[0] < rows[0][0]).concat(rows);
+    end = start - 1;
+    if (j.length < n - 1) break;
   }
+  if (!rows.length) throw new Error("mexc empty");
+  return rows.slice(-limit).map((c) => [+c[0], c[1], c[2], c[3], c[4], c[5], +c[0] + MS[interval] - 1]);
+}
+
+// Feeds in order. From Cloudflare (2026-12-10 probe) Binance answers 403/451 and OKX 429,
+// MEXC answers 200, so MEXC usually does the work. `src` records which feed answered.
+export const FEEDS = [["binance", binanceKlines], ["mexc", mexcKlines], ["okx", okxKlines]];
+async function klines(symbol, interval, limit, src = {}) {
+  let last;
+  for (const [name, f] of FEEDS) {
+    try { const k = await f(symbol, interval, limit); src[name] = (src[name] || 0) + 1; return k; }
+    catch (e) { last = e; console.log(`${symbol} ${interval} ${e.message}`); }
+  }
+  throw last;
 }
 
 function db(env) {
@@ -75,6 +98,37 @@ async function telegram(env, text) {
   });
 }
 
+// AI read: a short second opinion from Cloudflare Workers AI (free daily allowance, no key).
+// It never changes the signal; if it fails or is slow, the alert goes out without it.
+export const AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+export function aiContext(s, d5, d15) {
+  const n = d5.close.length - 1, m = d15.close.length - 1, pct = (a, b) => (((a - b) / b) * 100).toFixed(2);
+  return {
+    pair: s.symbol, setup: s.setup, regime_15m: s.regime, score: s.score, reasons: s.reasons,
+    entry: s.entry, stop: s.stop, target: s.target,
+    change_1h_pct: pct(d5.close[n], d5.close[n - 12]), change_4h_pct: pct(d5.close[n], d5.close[n - 48]),
+    change_24h_pct: pct(d5.close[n], d5.close[Math.max(0, n - 288)]),
+    rsi_5m: +d5.rsi[n].toFixed(1), adx_15m: +d15.adx[m].toFixed(1),
+    volume_vs_avg: +(d5.volume[n] / d5.vol_sma[n]).toFixed(2),
+    above_ema200_15m: d15.close[m] > d15.ema200[m],
+  };
+}
+export async function aiRead(env, ctx) {
+  if (!env.AI) return "";
+  try {
+    const run = env.AI.run(AI_MODEL, {
+      max_tokens: 90, temperature: 0.2,
+      messages: [
+        { role: "system", content: "You review crypto spot long signals for a beginner trader. Reply in plain English, max 2 short sentences, under 40 words: say if the numbers support the trade or look risky, and the one thing to watch. No hype, no promises, no financial-advice disclaimers. Only use the numbers given." },
+        { role: "user", content: JSON.stringify(ctx) },
+      ],
+    });
+    const r = await Promise.race([run, new Promise((_, no) => setTimeout(() => no(new Error("ai timeout")), 8000))]);
+    const t = String(r?.response ?? r?.choices?.[0]?.message?.content ?? "").trim();
+    return t ? `\n\nAI read: ${t.slice(0, 300)}` : "";
+  } catch (e) { console.log(`ai read skipped: ${e.message}`); return ""; }
+}
+
 export const allPairs = (env) => (env.PAIRS || "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT").split(",");
 
 // Free plan = 10 ms CPU per run, so the cron fires every minute and each run scans ONE pair:
@@ -97,7 +151,7 @@ export async function scan(env, pairs = allPairs(env)) {
   }));
   // Both feeds down: warn on Telegram, at most once an hour (first 5 minutes of each hour).
   if (failed.length && new Date(now).getUTCMinutes() < 5)
-    await telegram(env, `DATA DOWN: Binance and OKX both failed for ${failed.join(", ")}. No signals until data is back.`);
+    await telegram(env, `DATA DOWN: Binance, MEXC and OKX all failed for ${failed.join(", ")}. No signals until data is back.`);
   const [state, allOpen] = await Promise.all([D.state(), D.open()]);
   const openRows = allOpen.filter((s) => pairs.includes(s.symbol));
 
@@ -123,11 +177,15 @@ export async function scan(env, pairs = allPairs(env)) {
   let sent = 0;
   for (const sym of pairs) {
     if (!c5[sym]) continue;
-    const s = check(sym, add5m(c5[sym][0]), add15m(c5[sym][1]), state.params);
+    const d5 = add5m(c5[sym][0]), d15 = add15m(c5[sym][1]);
+    const s = check(sym, d5, d15, state.params);
     if (!s || stillOpen.has(`${sym}:${s.setup}`)) continue;
     const ok = s.score >= minScore && isAllowed(state, sym, s.setup, s.score);
     const ins = await D.insert({ ...s, sent: ok });
-    if (ins && ins.length && ok) { out.push(formatAlert(s, balance)); sent++; }
+    if (ins && ins.length && ok) {
+      out.push(formatAlert(s, balance) + (await aiRead(env, aiContext(s, d5, d15))));
+      sent++;
+    }
   }
   for (const m of out) await telegram(env, m);
   return { sent, closed: closedAny, pairs: Object.keys(c5).length, src };
@@ -144,9 +202,26 @@ export default {
     const url = new URL(req.url);
     if (url.pathname === "/health") {
       const probe = async (f) => { try { const r = await f("BTCUSDT", "5m", 2); return { ok: true, last_close: r[r.length - 1][4] }; } catch (e) { return { ok: false, error: e.message }; } };
-      const [binance, okx] = await Promise.all([probe(binanceKlines), probe(okxKlines)]);
-      const ok = binance.ok || okx.ok;
-      return Response.json({ ok, using: binance.ok ? "binance" : okx.ok ? "okx" : "none", binance, okx }, { status: ok ? 200 : 502 });
+      const feeds = Object.fromEntries(await Promise.all(FEEDS.map(async ([n, f]) => [n, await probe(f)])));
+      const using = FEEDS.map(([n]) => n).find((n) => feeds[n].ok) || "none";
+      return Response.json({ ok: using !== "none", using, ...feeds }, { status: using !== "none" ? 200 : 502 });
+    }
+    if (url.pathname === "/probe") {
+      const urls = {
+        binance_vision: "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=5m&limit=2",
+        binance_api: "https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=5m&limit=2",
+        okx: "https://www.okx.com/api/v5/market/candles?instId=BTC-USDT&bar=5m&limit=2",
+        mexc: "https://api.mexc.com/api/v3/klines?symbol=BNBUSDT&interval=5m&limit=2",
+        kucoin: "https://api.kucoin.com/api/v1/market/candles?type=5min&symbol=BNB-USDT",
+        gate: "https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair=BNB_USDT&interval=5m&limit=2",
+        bitget: "https://api.bitget.com/api/v2/spot/market/candles?symbol=BNBUSDT&granularity=5min&limit=2",
+      };
+      const res = {};
+      await Promise.all(Object.entries(urls).map(async ([k, u]) => {
+        try { const r = await fetch(u); res[k] = r.status; } catch (e) { res[k] = e.message; }
+      }));
+      if (url.searchParams.get("ai")) res.ai = await aiRead(env, { pair: "BTCUSDT", setup: "test", note: "connection test" });
+      return Response.json(res);
     }
     return new Response("Signal scanner. Signal only, no orders.", { status: 200 });
   },
