@@ -6,7 +6,7 @@
 
 ## Day 1 — Hours 0–24: Setup, data and strategy research
 
-**Goal:** Freqtrade installed, 180 days of data downloaded, and up to three candidate strategies selected by net-of-fee backtest.
+**Goal:** Freqtrade installed, the supplied 180-day Binance dataset ingested and validated, and up to three candidate strategies selected by net-of-fee backtest.
 
 ### Tasks
 1. Install Freqtrade using Docker (preferred) or the supported Python installation method.
@@ -14,7 +14,7 @@
 3. Configure Binance spot, USDT stake currency, dry-run mode, example 1,000 USDT virtual wallet, 5m main timeframe and maximum 3 open paper trades.
 4. Configure the fixed whitelist: BTC/USDT, ETH/USDT, SOL/USDT, BNB/USDT and XRP/USDT.
 5. Clone the Freqtrade community strategy repository into a review area; inspect code before copying candidate files.
-6. Download 180 days of 5m, 15m and 1h data.
+6. Obtain the supplied Binance ZIP and inspect its archive structure; ingest 180 days of 5m, 15m and 1h data into Freqtrade's expected local data directory. Do not repeat the historical download from Arena unless validation identifies missing data.
 7. Backtest candidate strategies on the first 120 days only. Keep the last 60 days untouched.
 8. Rank candidates using net profit after fees, trade count, maximum drawdown and profit factor.
 9. Save a results table: strategy, trade count, net return, max drawdown, profit factor and win rate.
@@ -27,7 +27,7 @@
 
 These are selection gates for this historical research run, not performance guarantees. If too few strategies pass, record the result; do not quietly weaken the gates.
 
-**Day 1 deliverable:** Running Freqtrade configuration, downloaded dataset, candidate strategy audit notes and ranked backtest report.
+**Day 1 deliverable:** Validated and ingested Binance dataset, running Freqtrade configuration, candidate strategy audit notes and ranked backtest report.
 
 ## Day 2 — Hours 24–48: Validation and ScalpConsensus
 
@@ -74,7 +74,7 @@ These are selection gates for this historical research run, not performance guar
 - [ ] Freqtrade starts and connects to Binance spot.
 - [ ] Active configuration explicitly has `dry_run: true`.
 - [ ] Fixed five-pair whitelist configured and verified.
-- [ ] 180 days of requested 5m/15m/1h data downloaded, or limitations recorded.
+- [ ] Supplied Binance archive validated and ingested for all five pairs and 5m/15m/1h timeframes; gaps or coverage limitations recorded.
 - [ ] Candidate strategies backtested; top eligible strategies documented.
 - [ ] Lookahead analysis passed for all retained strategies.
 - [ ] Untouched 60-day holdout results saved.
@@ -95,7 +95,7 @@ If a task threatens the 72-hour deadline, preserve the safety and validation gat
 Run paper mode for 2–4 weeks and compare forward dry-run results with backtests. The brief's proposed go-live criteria are retained only as a future review checklist; this project remains paper-trading only and does not implement live execution.
 
 ### v2 backlog
-1. OKX independent market-data cross-check.
+1. Optional OKX independent market-data cross-check (Binance remains the MVP source).
 2. Dynamic top-five pair ranking (e.g. VolumePairList after evaluation).
 3. Futures market data and futures dry-run simulation.
 4. FreqAI or guarded adaptive strategy weights.

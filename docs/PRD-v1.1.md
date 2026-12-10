@@ -42,7 +42,7 @@ The MVP intentionally narrows the broader product vision. It does not attempt to
 | Pair list | BTC/USDT, ETH/USDT, SOL/USDT, BNB/USDT, XRP/USDT |
 | Pair selection | Static list for v1; dynamic top-five ranking deferred |
 | Main timeframe | 5m |
-| Context timeframe | 15m informative timeframe |
+| Regime context | 15m primary regime filter plus 1h higher-timeframe context; detailed 1h confirmation rules must be specified and tested before implementation |
 | 1m timeframe | Deferred; not used in v1 |
 | Market type | Spot only |
 | Futures | Deferred to v2; no futures signals in v1 |
@@ -65,8 +65,8 @@ The 1% per-trade, 3 open-position and 3% daily-stop settings are **MVP paper-sim
 
 ### FR-01 — Market data and history
 - Connect to Binance spot through Freqtrade.
-- Download 180 days of 5m, 15m and 1h data for the five configured pairs.
-- Handle missing/incomplete candles and report data-download failures.
+- Ingest the externally supplied Binance ZIP containing the requested 180 days of 5m, 15m and 1h data for the five configured pairs; validate its contents before use. Do not assume completeness from the archive description alone.
+- Handle missing/incomplete candles and report archive-ingestion or data-download failures. The supplied archive is the historical-data source for the current research run; direct Binance downloads are not required to obtain that archive.
 - Do not treat an unfinished candle as a confirmed candle-close signal.
 
 ### FR-02 — Strategy discovery and validation
@@ -82,7 +82,7 @@ The 1% per-trade, 3 open-position and 3% daily-stop settings are **MVP paper-sim
 
 ### FR-03 — ScalpConsensus
 - Implement one combined strategy class named `ScalpConsensus`.
-- Use the 15m EMA50/EMA200 and ADX regime filter.
+- Use 15m EMA50/EMA200 and ADX for the primary regime classification; use the supplied 1h candles as higher-timeframe regime context. Define and test the exact 1h confirmation rule before enabling it in strategy code.
 - Trend strategies may vote only in the trend regime.
 - Mean-reversion strategies may vote only in the range regime.
 - ADX above 25 is the trend state; ADX below 20 is the range state; values from 20 through 25 are a no-trade transition zone.
@@ -135,7 +135,7 @@ Confidence should be described as evidence quality, not as a guaranteed win prob
 
 ## 7. Out of scope for the 72-hour MVP
 
-- OKX cross-check or automatic failover.
+- OKX cross-check or automatic failover (not part of the current Binance-only MVP).
 - Dynamic top-five pair selection / VolumePairList.
 - Futures market data or futures paper simulation.
 - 1m and 3m signal timeframes.
@@ -149,7 +149,7 @@ Confidence should be described as evidence quality, not as a guaranteed win prob
 The 72-hour MVP is accepted only when evidence shows:
 1. Freqtrade starts with Binance spot and `dry_run: true`.
 2. All five configured pairs are recognized and data is available.
-3. 180 days of requested candles are downloaded or missing-data limitations are documented.
+3. The supplied Binance archive is inspected and ingested; 180-day coverage and missing-data limitations are documented for every configured pair/timeframe.
 4. Candidate strategies are backtested and a results table is saved.
 5. Selected strategies pass lookahead analysis.
 6. The final 60-day holdout remains net positive for each retained strategy and ScalpConsensus.
