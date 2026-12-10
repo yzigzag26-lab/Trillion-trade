@@ -1,18 +1,20 @@
 # Trillion-trade — Milestones
 
-This is the execution checklist for the first 72-hour MVP. Each milestone has a concrete deliverable and gate. Do not mark a milestone complete merely because code exists; its verification evidence must also exist.
+This is the execution checklist for the first 72-hour MVP. Do not mark a milestone complete merely because code exists; its verification evidence must also exist. The current work order is to finish M1 and M2 before starting M3.
 
 ## Day 1 — Foundation and strategy research
 
-### M1. Freqtrade environment and safe configuration
-**Tasks:** Install Freqtrade; create user directory; configure Binance spot; set `dry_run: true`; configure virtual wallet, five fixed pairs, 5m timeframe and max three open paper positions.
+### M1. Freqtrade environment, Binance connectivity and safe configuration
+**Tasks:** Install/verify Freqtrade; create user directory; configure Binance Spot; set `dry_run: true`; configure virtual wallet, five fixed pairs, 5m timeframe and max three open paper positions. Verify public Binance DNS, TLS/HTTPS, ping/time, ticker, candles, CCXT market metadata and Freqtrade market loading in the intended runtime environment.
 
-**Exit gate:** Freqtrade starts, configuration is reviewed, and dry-run mode is confirmed from the active runtime config.
+**Exit gate:** Freqtrade starts and loads Binance market data; the active configuration is reviewed and confirms Binance Spot, the five fixed pairs, 5m timeframe and dry-run mode; configuration/safety tests pass; reproducible sanitized evidence is saved. DNS or ping alone does not satisfy this gate.
 
 ### M2. Historical market data
-**Tasks:** Ingest the externally supplied Binance ZIP containing 180 days of 5m, 15m and 1h data for the configured pairs; inspect archive integrity, pair/timeframe coverage, timestamps and missing candles. Do not repeat Arena's blocked historical download unless validation finds gaps.
+**Tasks:** Validate the externally supplied Binance archive (180 days, five configured pairs, 5m/15m/1h); preserve the private master archive in Supabase Storage; verify the extracted individual Feather objects, manifest and validation report; check integrity, pair/timeframe coverage, UTC timestamps, duplicates, missing candles, OHLCV validity and candle alignment; make the validated data available in Freqtrade's expected data layout.
 
-**Exit gate:** Archive integrity and dataset coverage are verified for all five pairs and all three timeframes; data gaps and unavailable instruments are documented. Until those checks pass, the archive is reported as supplied but unvalidated.
+**Exit gate:** All 15 pair/timeframe datasets are verified against the manifest/checksums and expected coverage; gaps or unavailable instruments are documented; Freqtrade can read the historical files in its expected layout. Keep the ZIP and extracted data out of Git. The archive was already inspected locally, but the Supabase objects and Freqtrade integration still require end-to-end confirmation.
+
+## Day 1 — Strategy research (after M1 and M2)
 
 ### M3. Candidate strategy audit and baseline backtests
 **Tasks:** Review imported strategy source; backtest candidates on the first 120 days; rank by net-of-fee metrics.
