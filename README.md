@@ -6,8 +6,16 @@ Trillion-trade is a crypto market-analysis and paper-trading signal system deliv
 
 > **Safety boundary:** paper trading only. Keep `dry_run: true`. Do not configure exchange trading or withdrawal permissions. No live order execution is part of this project.
 
+## Current work status
+
+**Active task: complete M1 (Binance public connectivity and safe Freqtrade runtime) and M2 (historical dataset verification and Freqtrade integration). Do not start M3 until both are evidenced and independently reviewed.**
+
+Read [Current Status and Build Handoff](docs/CURRENT-STATUS-AND-HANDOFF.md) first. It is the authoritative shared handoff for builders and reviewers.
+
 ## Documentation
 
+- [Current status and build handoff](docs/CURRENT-STATUS-AND-HANDOFF.md)
+- [M1 status — Binance connectivity and safe configuration](docs/M1-STATUS.md)
 - [PRD v1.1 — 72-hour MVP product requirements](docs/PRD-v1.1.md)
 - [TAD v1.1 — 72-hour MVP technical architecture](docs/TAD-v1.1.md)
 - [Dual Intelligence Architecture Addendum — post-MVP enhancement](docs/DUAL-INTELLIGENCE-ADDENDUM.md)
