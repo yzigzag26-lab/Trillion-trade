@@ -1,6 +1,6 @@
 services:
   freqtrade:
-    image: freqtradeorg/freqtrade:stable
+    image: freqtradeorg/freqtrade:2026.9
     container_name: trillion-trade-paper
     restart: unless-stopped
     volumes:

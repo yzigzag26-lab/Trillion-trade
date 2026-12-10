@@ -1,0 +1,60 @@
+run_utc=2026-12-10T10:17:32Z
+Linux 6.12.110+ aarch64
+os=Debian GNU/Linux 13 (trixie)
+== DNS api.binance.com
+18.238.229.202  d3h36i1mno13q3.cloudfront.net api.binance.com
+exit=0
+== DNS data-api.binance.vision
+13.196.61.188   data-api.binance.vision
+35.76.198.86    data-api.binance.vision
+exit=0
+== TLS api.binance.com
+subject=C=KY, L=GEORGE TOWN, O=Binance Holdings Limited, CN=*.binance.com
+issuer=C=US, O=DigiCert Inc, OU=www.digicert.com, CN=GeoTrust TLS RSA CA G1
+Verify return code: 0 (ok)
+== https://api.binance.com/api/v3/ping
+{
+  "code": 0,
+  "msg": "Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact customer service if you believe you received this message in error."
+}
+http=451
+
+== https://api.binance.com/api/v3/time
+{
+  "code": 0,
+  "msg": "Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact customer service if you believe you received this message in error."
+}
+http=451
+
+== https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT
+{
+  "code": 0,
+  "msg": "Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact customer service if you believe you received this message in error."
+}
+http=451
+
+== https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=5m&limit=2
+{
+  "code": 0,
+  "msg": "Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. Please contact customer service if you believe you received this message in error."
+}
+http=451
+
+== TLS data-api.binance.vision
+    Verify return code: 0 (ok)
+== https://data-api.binance.vision/api/v3/ping
+{}
+http=200
+
+== https://data-api.binance.vision/api/v3/time
+{"serverTime":1796897853861}
+http=200
+
+== https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT
+{"symbol":"BTCUSDT","price":"47775.53000000"}
+http=200
+
+== https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=5m&limit=2
+[[1796897400000,"47921.43000000","47922.63000000","47786.32000000","47803.36000000","89.86012000",1796897699999,"4302308.29165990",12982,"38.17170000","1827673.86717810","0"],[1796897700000,"47803.35000000","47807.28000000","47755.18000000","47775.53000000","30.47674000",1796897999999,"1456210.31868640",7084,"21.25692000","1015669.20845320","0"]]
+http=200
+

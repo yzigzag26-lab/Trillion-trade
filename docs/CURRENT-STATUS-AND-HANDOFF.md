@@ -4,6 +4,15 @@
 **Repository:** https://github.com/yzigzag26-lab/Trillion-trade  
 **Purpose:** Single current handoff for every builder and reviewer. Read this file, `docs/M1-STATUS.md`, `docs/MILESTONES.md`, PRD v1.1 and TAD v1.1 before changing anything. GitHub is the shared source of truth; do not rely on old chat handoffs.
 
+## Status after 10 December 2026 verification run
+
+See [reports/2026-12-10-M1-M2-report.md](reports/2026-12-10-M1-M2-report.md).
+
+- **M1:** PASS via Binance's official public-data endpoint (overlay `user_data/config.binance-public-data.json`); direct `api.binance.com` is HTTP 451 geo-restricted from the US test host. Pending: direct check on the owner's non-US VPS.
+- **M2:** 15/15 datasets verified (0 gaps, 0 duplicates, aligned across timeframes) and read by Freqtrade. Pending: Supabase bucket cross-check (no access in this run).
+- **Risk controls added (entries still disabled):** 1% risk sizing incl. fees via `custom_stake_amount`, stake cap 330 USDT, protections incl. 3% / 24h MaxDrawdown. Docker image pinned to 2026.9.
+- **M3:** not started. Stop for review.
+
 ## One-line instruction
 
 **Complete M1 and M2 only, document all work and evidence in this repository, and stop for independent review before starting M3.**

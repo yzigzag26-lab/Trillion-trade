@@ -10,6 +10,8 @@ Trillion-trade is a crypto market-analysis and paper-trading signal system deliv
 
 **Active task: complete M1 (Binance public connectivity and safe Freqtrade runtime) and M2 (historical dataset verification and Freqtrade integration). Do not start M3 until both are evidenced and independently reviewed.**
 
+Latest evidence: [M1/M2 report, 10 Dec 2026](docs/reports/2026-12-10-M1-M2-report.md) — M1 passes on Binance's public-data endpoint (VPS direct check pending), M2 data verified (Supabase cross-check pending).
+
 Read [Current Status and Build Handoff](docs/CURRENT-STATUS-AND-HANDOFF.md) first. It is the authoritative shared handoff for builders and reviewers.
 
 ## Documentation
@@ -21,6 +23,7 @@ Read [Current Status and Build Handoff](docs/CURRENT-STATUS-AND-HANDOFF.md) firs
 - [Dual Intelligence Architecture Addendum — post-MVP enhancement](docs/DUAL-INTELLIGENCE-ADDENDUM.md)
 - [72-hour implementation plan](docs/72-HOUR-PLAN.md)
 - [Milestones and acceptance gates](docs/MILESTONES.md)
+- [M1/M2 verification report — 10 Dec 2026](docs/reports/2026-12-10-M1-M2-report.md)
 
 ## Baseline decisions
 

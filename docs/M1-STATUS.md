@@ -1,14 +1,14 @@
 # M1 status — Binance connectivity and safe Freqtrade runtime
 
-**Updated:** 10 December 2026  
+**Updated:** 10 December 2026 (verification run)  
 **Source of truth:** this repository, especially this file and [CURRENT-STATUS-AND-HANDOFF.md](CURRENT-STATUS-AND-HANDOFF.md).  
 **MVP architecture:** Binance Spot + Freqtrade/CCXT + public market data + dry-run only.
 
 ## Current position
 
-M1 is **not complete**. The Freqtrade configuration and safety checks passed in a previous Arena Debian 12 environment, but Binance public API connectivity failed there and must be tested again in the intended build/runtime environment. Do not mark M1 complete based only on DNS resolution or a single successful HTTP request.
+**10 December 2026 run — see [reports/2026-12-10-M1-M2-report.md](reports/2026-12-10-M1-M2-report.md).** M1 **passes on Binance's official public-data endpoint** (`data-api.binance.vision`): Freqtrade 2026.9 loads Binance Spot metadata, the five pairs and fresh 5m candles in dry-run, and 11/11 safety tests pass. Direct `api.binance.com` returns **HTTP 451 (geo-restricted location)** from the US-region test host; DNS and TLS pass, so the failure layer is network policy, not TLS. **Remaining sign-off:** repeat the direct check on the owner's non-US VPS (commands in the report).
 
-M2 historical data preparation has advanced substantially: the 180-day Binance archive was inspected locally, and the Supabase Storage upload/extraction operation was reported completed on 10 December 2026. See the M2 section in [CURRENT-STATUS-AND-HANDOFF.md](CURRENT-STATUS-AND-HANDOFF.md). The actual stored objects still need end-to-end verification and integration into Freqtrade before M2 is signed off.
+M2 data is verified and readable by Freqtrade (15/15 datasets, 0 gaps). The Supabase Storage cross-check is still open because the bucket was not accessible to this run.
 
 ## Fixed architecture and safety boundaries
 
@@ -55,19 +55,20 @@ Run tests from the actual intended Arena/cloud environment (or a newly provision
 
 ## M1 verification ledger
 
-| Check | Current status | Evidence / next action |
+| Check | Status (10 Dec 2026) | Evidence / next action |
 |---|---|---|
 | Binance is the sole MVP exchange | CONFIRMED DESIGN | No exchange change. |
-| Five fixed pairs / 5m configuration | PASSED IN PRIOR ARENA SESSION | Recheck active runtime config. |
-| `dry_run: true` | PASSED IN PRIOR ARENA SESSION | Reconfirm from active runtime config. |
-| Six configuration safety tests | PASSED IN PRIOR ARENA SESSION | Rerun on current branch/environment. |
-| Strategy discovery | PASSED IN PRIOR ARENA SESSION | Recheck if dependencies/config change. |
-| Binance DNS | PASSED IN PRIOR ARENA SESSION | Retest and record. |
-| Binance HTTPS/TLS | FAILED IN PRIOR ARENA SESSION | Diagnose in intended environment. |
-| Binance ping/time/ticker/klines | BLOCKED IN PRIOR ARENA SESSION | Test each endpoint independently. |
-| CCXT market metadata | FAILED/BLOCKED IN PRIOR ARENA SESSION | Must succeed. |
-| Freqtrade market load/startup | NOT VERIFIED | Must succeed with dry-run config. |
-| Intended runtime public API connectivity | NOT VERIFIED | Required exit evidence. |
+| Five fixed pairs / 5m configuration | PASS | m1-04 startup log, `show-config`. |
+| `dry_run: true` | PASS | "Dry run is enabled" in m1-04. |
+| Configuration safety tests | PASS (11/11) | 6 original + 5 risk-control tests. |
+| Strategy discovery | PASS | `list-strategies`: ScalpConsensus OK. |
+| Binance DNS | PASS | m1-01. |
+| Binance HTTPS/TLS | PASS (verify code 0) | m1-01. |
+| `api.binance.com` ping/time/ticker/klines | BLOCKED — HTTP 451 geo-restriction on US host | Recheck on non-US VPS. |
+| Binance public-data host ping/time/ticker/klines | PASS | m1-01. |
+| CCXT market metadata | PASS via public-data host (3,766 spot markets) | m1-03. |
+| Freqtrade market load/startup | PASS via public-data overlay (RUNNING, candles refreshed) | m1-04. |
+| Intended runtime (owner VPS) direct connectivity | PENDING | Owner runs 3 commands in report. |
 
 ## M1 exit gate
 
