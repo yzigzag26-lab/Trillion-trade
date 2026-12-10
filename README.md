@@ -22,7 +22,7 @@ Trillion-trade is a crypto market-analysis and paper-trading signal system deliv
 | Exchange/data | Binance spot via Freqtrade/CCXT; historical candles supplied as an external ZIP archive |
 | Pairs | BTC/USDT, ETH/USDT, SOL/USDT, BNB/USDT, XRP/USDT |
 | Main timeframe | 5m |
-| Context timeframe | 15m |
+| Regime context | 15m primary + 1h higher-timeframe context (1h confirmation rules pending implementation) |
 | Mode | Dry-run / paper wallet |
 | Risk simulation | 1% virtual-wallet risk per trade; max 3 open paper trades; 3% daily loss stop |
 | Strategy | Top 3 eligible free strategies after cost-aware validation, combined in ScalpConsensus |
