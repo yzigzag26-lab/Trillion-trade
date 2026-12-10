@@ -87,6 +87,12 @@ function db(env) {
     insert: (row) => call("/scanner_signals?on_conflict=symbol,setup,candle_time", {
       method: "POST", body: JSON.stringify(row), headers: { Prefer: "resolution=ignore-duplicates,return=representation" } }),
     learn: () => call("/rpc/scanner_learn", { method: "POST", body: "{}" }),
+    record: async (setup, symbol) => {
+      const rows = await call(`/scanner_signals?setup=eq.${setup}&status=neq.open&pnl_pct=not.is.null&select=symbol,status,pnl_pct&order=candle_time.desc&limit=50`);
+      const sum = (r) => r.length ? { closed: r.length, wins: r.filter((x) => x.status === "win").length,
+        avg_pnl_pct: +(r.reduce((a, x) => a + x.pnl_pct, 0) / r.length * 100).toFixed(2) } : { closed: 0 };
+      return { this_setup_all_pairs: sum(rows), this_setup_this_pair: sum(rows.filter((x) => x.symbol === symbol)) };
+    },
   };
 }
 
@@ -111,9 +117,41 @@ export function aiContext(s, d5, d15) {
     rsi_5m: +d5.rsi[n].toFixed(1), adx_15m: +d15.adx[m].toFixed(1),
     volume_vs_avg: +(d5.volume[n] / d5.vol_sma[n]).toFixed(2),
     above_ema200_15m: d15.close[m] > d15.ema200[m],
+    replay_note: "30-day replay of this setup lost about 0.2% per trade after fees",
   };
 }
-const AI_SYSTEM = "You review crypto spot long signals for a beginner trader. Reply in plain English, max 2 short sentences, under 40 words: say if the numbers support the trade or look risky, and the one thing to watch. No hype, no promises, no financial-advice disclaimers. Only use the numbers given.";
+// Headlines: Cointelegraph RSS, cached 15 min per Worker instance. Coin-specific plus market-moving words.
+const NEWS_URL = "https://cointelegraph.com/rss";
+const COIN_WORDS = { BTC: "bitcoin|btc", ETH: "ethereum|ether|eth", SOL: "solana|sol", BNB: "bnb|binance", XRP: "xrp|ripple" };
+const MARKET_WORDS = "fed|rate|sec|etf|hack|exploit|crash|liquidat|tariff|inflation|cpi|ban|lawsuit";
+let newsCache = { at: 0, items: [] };
+export function parseRss(xml) {
+  return [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, it]) => ({
+    title: (it.match(/<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>/) || [])[1]?.trim() || "",
+    at: Date.parse((it.match(/<pubDate>([^<]*)/) || [])[1] || ""),
+  })).filter((x) => x.title && Number.isFinite(x.at));
+}
+export async function headlines(symbol, now = Date.now()) {
+  try {
+    if (now - newsCache.at > 15 * 60_000) {
+      const r = await withTimeout(fetch(NEWS_URL, { headers: { "user-agent": "signal-scanner" } }), 4000);
+      if (r.ok) newsCache = { at: now, items: parseRss(await r.text()) };
+    }
+  } catch (e) { console.log(`news skipped: ${e.message}`); }
+  const coin = new RegExp(`\\b(${COIN_WORDS[symbol.replace(/USDT$/, "")] || symbol})\\b`, "i");
+  const market = new RegExp(`\\b(${MARKET_WORDS})`, "i");
+  const recent = newsCache.items.filter((x) => now - x.at < 6 * 3600_000);
+  const pick = recent.filter((x) => coin.test(x.title)).concat(recent.filter((x) => !coin.test(x.title) && market.test(x.title)));
+  return pick.slice(0, 4).map((x) => `${Math.round((now - x.at) / 60000)}m ago: ${x.title}`);
+}
+
+const AI_SYSTEM = [
+  "You are the final reviewer inside a rule-based crypto signal bot. The rules already found this long setup; you only judge it from the data given.",
+  "Data: the bot's own trend numbers (1h, 4h, 24h change, 15m regime, ADX, RSI, volume vs average, EMA200 side), its own past results for this setup, and recent headlines.",
+  "Reply in exactly this form, under 45 words, plain English for a beginner:",
+  "<STRONG|OK|CAUTION> - trend: <one short clause>. news: <one short clause, or 'nothing big'>. watch: <one thing>.",
+  "CAUTION if the 4h or 24h trend fights the trade, past results for this setup are losing, or a headline is a clear risk. Never invent numbers or news. No promises.",
+].join(" ");
 export const GROQ_MODEL = "openai/gpt-oss-120b";
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("ai timeout")), ms))]);
 
@@ -200,7 +238,11 @@ export async function scan(env, pairs = allPairs(env)) {
     const ok = s.score >= minScore && isAllowed(state, sym, s.setup, s.score);
     const ins = await D.insert({ ...s, sent: ok });
     if (ins && ins.length && ok) {
-      out.push(formatAlert(s, balance) + (await aiRead(env, aiContext(s, d5, d15))));
+      const ctx = aiContext(s, d5, d15);
+      const [rec, news] = await Promise.all([D.record(s.setup, sym).catch(() => null), headlines(sym)]);
+      if (rec) ctx.bot_track_record = rec;
+      ctx.headlines_last_6h = news.length ? news : ["none matched"];
+      out.push(formatAlert(s, balance) + (await aiRead(env, ctx)));
       sent++;
     }
   }
