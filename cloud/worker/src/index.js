@@ -96,12 +96,18 @@ function db(env) {
   };
 }
 
-async function telegram(env, text) {
+async function telegram(env, text, html = false) {
   if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) { console.log(text); return; }
-  await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+  const r = await fetch(`https://api.telegram.org/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
     method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text }),
+    body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, ...(html ? { parse_mode: "HTML", link_preview_options: { is_disabled: true } } : {}) }),
   });
+  if (!r.ok) {
+    const why = await r.text();
+    console.log(`telegram ${r.status} ${why.slice(0, 200)}`);
+    if (html) return telegram(env, text.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"));
+  }
+  return r.status;
 }
 
 // AI read: a short second opinion from Cloudflare Workers AI (free daily allowance, no key).
@@ -178,7 +184,7 @@ export async function aiRead(env, ctx) {
   for (const [name, f] of tries) {
     try {
       const t = String((await f(env, messages)) ?? "").trim();
-      if (t) return `\n\nAI read: ${t.slice(0, 300)}`;
+      if (t) return t.slice(0, 400);
     } catch (e) { console.log(`ai read ${name} skipped: ${e.message}`); }
   }
   return "";
@@ -224,7 +230,7 @@ export async function scan(env, pairs = allPairs(env)) {
     const pnl = pnlAfterFees(s.entry, res.exit_price);
     await D.close(s.id, { ...res, pnl_pct: pnl });
     closedAny = true;
-    if (s.sent) out.push(formatExit({ ...s, ...res, pnl_pct: pnl }));
+    if (s.sent) out.push({ html: formatExit({ ...s, ...res, pnl_pct: pnl }) });
   }
   if (closedAny) for (const r of (await D.learn()) || []) out.push(`Bot learned: ${r.scanner_learn ?? r}`);
 
@@ -242,11 +248,11 @@ export async function scan(env, pairs = allPairs(env)) {
       const [rec, news] = await Promise.all([D.record(s.setup, sym).catch(() => null), headlines(sym)]);
       if (rec) ctx.bot_track_record = rec;
       ctx.headlines_last_6h = news.length ? news : ["none matched"];
-      out.push(formatAlert(s, balance) + (await aiRead(env, ctx)));
+      out.push({ html: formatAlert(s, balance, await aiRead(env, ctx)) });
       sent++;
     }
   }
-  for (const m of out) await telegram(env, m);
+  for (const m of out) await (m.html ? telegram(env, m.html, true) : telegram(env, m));
   return { sent, closed: closedAny, pairs: Object.keys(c5).length, src };
 }
 
@@ -264,6 +270,16 @@ export default {
       const feeds = Object.fromEntries(await Promise.all(FEEDS.map(async ([n, f]) => [n, await probe(f)])));
       const using = FEEDS.map(([n]) => n).find((n) => feeds[n].ok) || "none";
       return Response.json({ ok: using !== "none", using, ...feeds }, { status: using !== "none" ? 200 : 502 });
+    }
+    if (url.pathname === "/preview" && env.PREVIEW_KEY && url.searchParams.get("k") === env.PREVIEW_KEY) {
+      const t = Date.now() - (Date.now() % 300_000) - 300_000, e = 47413.9;
+      const s = { symbol: "BTCUSDT", setup: "range_bounce", regime: "range", score: 2, reasons: "volume up, room after fees",
+        candle_time: t, entry: e, stop: +(e * 0.994).toFixed(2), target: +(e * 1.009).toFixed(2) };
+      const ai = "CAUTION - trend: 4h and 24h down, against the bounce. news: inflation data pressuring Bitcoin. watch: volume, a break below the stop.";
+      const st = [await telegram(env, "PREVIEW, not a real signal", false),
+        await telegram(env, formatAlert(s, Number(env.BALANCE || 3), ai), true),
+        await telegram(env, formatExit({ ...s, status: "win", exit_price: s.target, pnl_pct: 0.007, closed_time: t + 3600_000 }), true)];
+      return Response.json(st);
     }
     if (url.pathname === "/probe") {
       const urls = {

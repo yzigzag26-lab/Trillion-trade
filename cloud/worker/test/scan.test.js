@@ -29,7 +29,7 @@ const r = await scan(env, ["BTCUSDT"]);
 assert.equal(patched[0].status, "expired");            // old signal older than 4h
 assert.equal(inserted.length, 1);
 assert.equal(inserted[0].setup, f.sigs[0][1]);
-assert.ok(tg.some((m) => m.startsWith("EXIT BTCUSDT")));
+assert.ok(tg.some((m) => m.includes("STOP HIT") || m.includes("TARGET HIT") || m.includes("TIME UP")));
 assert.ok(tg.some((m) => m.startsWith("Bot learned:")));
-assert.equal(tg.some((m) => m.startsWith("PAPER SIGNAL")), inserted[0].sent);
+assert.equal(tg.some((m) => m.startsWith("🔔")), inserted[0].sent);
 console.log("scan OK:", r, "| messages:", tg.map((m) => m.split("\n")[0]));

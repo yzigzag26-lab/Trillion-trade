@@ -208,30 +208,58 @@ export function fmtPrice(x) {
 }
 const NAME = { [PULLBACK]: "Uptrend pullback", [BOUNCE]: "Range bounce" };
 
-export function formatAlert(s, balance) {
+export const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const row = (k, v, x = "") => `${k.padEnd(8)}${String(v).padStart(12)}${x ? "  " + x : ""}`;
+const VERDICT = { STRONG: "🟢", OK: "🟡", CAUTION: "🟠" };
+
+// AI text like "CAUTION - trend: ... news: ... watch: ..." -> tidy block. Anything else shown as is.
+export function formatAi(ai) {
+  if (!ai) return "";
+  const m = ai.match(/^\s*(STRONG|OK|CAUTION)\b\W*trend:\s*(.*?)\s*news:\s*(.*?)\s*watch:\s*(.*?)\s*$/is);
+  if (!m) return `🤖 <b>AI read</b>\n<blockquote>${esc(ai)}</blockquote>`;
+  const cap = (t) => esc(t.replace(/[.\s]+$/, "")).replace(/^./, (c) => c.toUpperCase());
+  const v = m[1].toUpperCase();
+  return [`🤖 <b>AI read · ${v}</b> ${VERDICT[v]}`,
+    `<blockquote>📈 <b>Trend:</b> ${cap(m[2])}\n📰 <b>News:</b> ${cap(m[3])}\n👀 <b>Watch:</b> ${cap(m[4])}</blockquote>`].join("\n");
+}
+
+// Telegram HTML. Numbers sit in a monospace block so they line up.
+export function formatAlert(s, balance, ai = "") {
   const riskAmt = balance * 0.01;
   const notional = Math.min((riskAmt / (s.entry - s.stop)) * s.entry, balance);
   const start = s.candle_time + 300_000;
   const exitBy = start + MAX_CANDLES * 300_000;
-  const pct = (a, b) => (((a - b) / b) * 100).toFixed(2);
+  const pct = (a, b) => { const v = ((a - b) / b) * 100; return `${v >= 0 ? "+" : ""}${v.toFixed(2)}%`; };
   const rr = ((s.target - s.entry) / (s.entry - s.stop)).toFixed(1);
+  const table = [
+    row("Entry", fmtPrice(s.entry)),
+    row("Stop", fmtPrice(s.stop), pct(s.stop, s.entry)),
+    row("Target", fmtPrice(s.target), pct(s.target, s.entry)),
+    row("R:R", `1 : ${rr}`),
+    row("Score", `${s.score} / 3`),
+    row("Mood", `${s.regime} 15m`),
+    "",
+    row("Risk", `${riskAmt.toFixed(2)} USDT`),
+    row("Size", `${notional.toFixed(2)} USDT`),
+  ].join("\n");
   return [
-    "PAPER SIGNAL, not advice",
-    `${s.symbol}  ${NAME[s.setup]}  score ${s.score}/3`,
-    `Mood (15m): ${s.regime}`,
-    `Entry ~${fmtPrice(s.entry)}`,
-    `Stop  ${fmtPrice(s.stop)} (${pct(s.stop, s.entry)}%)`,
-    `Target ${fmtPrice(s.target)} (+${pct(s.target, s.entry)}%), R:R ${rr}`,
-    `1% risk on ${balance} USDT: risk ${riskAmt.toFixed(2)}, position about ${notional.toFixed(2)} USDT`,
-    `Enter now, by ${wat(start + 10 * 60_000)} at the latest`,
-    `Exit at stop or target; if neither hits, sell by ${wat(exitBy)} (${dayTag(exitBy)})`,
-    `Why: ${s.reasons || "basic setup only"}`,
-    `Signal time: ${wat(start, true)}`,
+    `🔔 <b>${esc(s.symbol.replace(/USDT$/, "/USDT"))}</b> · ${esc(NAME[s.setup])}`,
+    `<i>Paper signal · not advice · 1% risk on ${balance} USDT</i>`,
+    "",
+    `<pre>${esc(table)}</pre>`,
+    `⏱ Enter by <b>${wat(start + 10 * 60_000)}</b>`,
+    `⌛ No hit? Sell by <b>${wat(exitBy)}</b> (${dayTag(exitBy)})`,
+    `✅ ${esc(s.reasons || "basic setup only")}`,
+    ...(ai ? ["", formatAi(ai)] : []),
+    "",
+    `<i>${wat(start, true)}</i>`,
   ].join("\n");
 }
 
 export function formatExit(s) {
-  const what = { win: "TARGET HIT", loss: "STOP HIT", expired: "TIME UP, sell now" }[s.status] || s.status;
-  const pnl = (s.pnl_pct * 100).toFixed(2);
-  return `EXIT ${s.symbol} ${NAME[s.setup]}: ${what}\nEntry ${fmtPrice(s.entry)} -> exit ${fmtPrice(s.exit_price)}, ${s.pnl_pct >= 0 ? "+" : ""}${pnl}% after fees\n${wat(s.closed_time + 1, true)}`;
+  const what = { win: "🎯 TARGET HIT", loss: "🛑 STOP HIT", expired: "⌛ TIME UP, sell now" }[s.status] || esc(s.status);
+  const pnl = `${s.pnl_pct >= 0 ? "+" : ""}${(s.pnl_pct * 100).toFixed(2)}%`;
+  const table = [row("Entry", fmtPrice(s.entry)), row("Exit", fmtPrice(s.exit_price)), row("Result", pnl, "after fees")].join("\n");
+  return [`<b>${what}</b>`, `${esc(s.symbol.replace(/USDT$/, "/USDT"))} · ${esc(NAME[s.setup])}`, "", `<pre>${esc(table)}</pre>`,
+    `<i>${wat(s.closed_time + 1, true)}</i>`].join("\n");
 }
