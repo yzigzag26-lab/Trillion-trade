@@ -31,5 +31,5 @@ for (const [sym, f] of Object.entries(fx)) {
 const sig = { candle_time: 0, entry: 100, stop: 99, target: 101 };
 const c = { open_time: [0, 1], close: [100, 100], high: [100, 102], low: [100, 98], close_time: [1, 2] };
 assert.equal(resolve(sig, c).status, "loss");
-assert.match(formatAlert({ symbol: "BTCUSDT", setup: "range_bounce", regime: "range", candle_time: Date.UTC(2026, 11, 10, 14, 45), entry: 100, stop: 99, target: 102, score: 2, reasons: "x" }, 3), /by 16:00 WAT[\s\S]*sell by 19:50 WAT \(10 Dec\)/);
+assert.match(formatAlert({ symbol: "BTCUSDT", setup: "range_bounce", regime: "range", candle_time: Date.UTC(2026, 11, 10, 14, 45), entry: 100, stop: 99, target: 102, score: 2, reasons: "x" }, 3), /Enter by <b>16:00 WAT<\/b>[\s\S]*Sell by <b>19:50 WAT<\/b> \(10 Dec\)/);
 console.log(`parity OK: ${checked} signals match Python across ${Object.keys(fx).length} pairs`);
