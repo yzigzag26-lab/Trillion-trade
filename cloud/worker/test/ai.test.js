@@ -17,3 +17,15 @@ globalThis.fetch = async () => new Response("", { status: 429 });
 assert.equal(await aiRead({ GROQ_API_KEY: "x", AI: { run: async () => ({ response: "cf backup" }) } }, ctx), "\n\nAI read: cf backup");
 globalThis.fetch = realFetch;
 console.log("ai groq OK");
+// RSS parsing and headline picking
+const { parseRss, headlines } = await import("../src/index.js");
+const now = Date.parse("2026-12-10T20:00:00Z");
+const xml = `<rss><item><title><![CDATA[Bitcoin ETF sees record outflow]]></title><pubDate>Thu, 10 Dec 2026 19:00:00 +0000</pubDate></item>
+<item><title>Solana upgrade ships</title><pubDate>Thu, 10 Dec 2026 18:00:00 +0000</pubDate></item>
+<item><title>Old bitcoin story</title><pubDate>Mon, 07 Dec 2026 18:00:00 +0000</pubDate></item></rss>`;
+assert.equal(parseRss(xml).length, 3);
+globalThis.fetch = async () => new Response(xml);
+const h = await headlines("BTCUSDT", now);
+assert.deepEqual(h, ["60m ago: Bitcoin ETF sees record outflow"]);
+globalThis.fetch = realFetch;
+console.log("news OK");
