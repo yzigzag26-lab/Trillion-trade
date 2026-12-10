@@ -35,6 +35,9 @@ class Simple(IStrategy):
     # Optimal timeframe for the strategy
     timeframe = '5m'
 
+
+    # M4: warm-up candles so indicators converge before signals (required by recursive-analysis)
+    startup_candle_count: int = 200
     def populate_indicators(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
         # MACD
         macd = ta.MACD(dataframe)
@@ -74,3 +77,13 @@ class Simple(IStrategy):
             ),
             'exit_long'] = 1
         return dataframe
+
+
+    class HyperOpt:
+        """M4-only bounded stoploss search space; entry/exit logic is unchanged."""
+
+        @staticmethod
+        def stoploss_space():
+            from freqtrade.optimize.space import SKDecimal  # hyperopt-only dependency
+
+            return [SKDecimal(-0.08, -0.02, decimals=3, name="stoploss")]

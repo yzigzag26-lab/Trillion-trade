@@ -1,0 +1,27 @@
+{
+  "AdxSmas": {
+    "status": "no_nonzero_variance_parsed",
+    "flags": [],
+    "log": "AdxSmas.log"
+  },
+  "HourBasedStrategy": {
+    "status": "no_nonzero_variance_parsed",
+    "flags": [],
+    "log": "HourBasedStrategy.log"
+  },
+  "InformativeSample": {
+    "status": "no_nonzero_variance_parsed",
+    "flags": [],
+    "log": "InformativeSample.log"
+  },
+  "Simple": {
+    "status": "no_nonzero_variance_parsed",
+    "flags": [],
+    "log": "Simple.log"
+  },
+  "Strategy001": {
+    "status": "no_nonzero_variance_parsed",
+    "flags": [],
+    "log": "Strategy001.log"
+  }
+}

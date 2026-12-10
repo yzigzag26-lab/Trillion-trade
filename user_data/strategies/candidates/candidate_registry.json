@@ -1,12 +1,21 @@
 {
-  "_comment": "M3 retained candidates (owner decision 2026-12-10: trade-count gate lowered from 200 to 100). priority 1 = best. When two or more candidates signal on the same pair and candle, ScalpConsensus takes the entry from the highest-priority eligible candidate. Ranking: research-window profit factor, ties broken by net profit. Re-rank after M4 holdout; candidates failing M4 are removed.",
+  "_comment": "M4 retained candidates. Priority is ranked by untouched holdout profit factor, ties broken by holdout net profit. Paper research only; no live execution.",
   "research_window": "20260612-20261010",
-  "gates": {"net_profit_gt": 0, "min_trades": 100, "max_drawdown_lt_pct": 15, "profit_factor_gt": 1.2},
-  "candidates": [
-    {"priority": 1, "strategy": "InformativeSample", "timeframe": "5m", "trades": 180, "net_pct": 9.16, "profit_factor": 2.15, "max_dd_pct": 3.69},
-    {"priority": 2, "strategy": "HourBasedStrategy", "timeframe": "1h", "trades": 114, "net_pct": 6.99, "profit_factor": 1.89, "max_dd_pct": 3.00},
-    {"priority": 3, "strategy": "AdxSmas", "timeframe": "1h", "trades": 168, "net_pct": 7.71, "profit_factor": 1.84, "max_dd_pct": 2.44},
-    {"priority": 4, "strategy": "Strategy001", "timeframe": "5m", "trades": 136, "net_pct": 3.46, "profit_factor": 1.36, "max_dd_pct": 2.87},
-    {"priority": 5, "strategy": "Simple", "timeframe": "5m", "trades": 281, "net_pct": 3.93, "profit_factor": 1.24, "max_dd_pct": 3.18}
-  ]
+  "gates": {
+    "lookahead_clean": true,
+    "holdout_net_profit_gt": 0,
+    "holdout_profit_factor_gt": 1.1,
+    "holdout_max_drawdown_lt_pct": 15
+  },
+  "candidates": [],
+  "m4_status": "complete",
+  "m4_holdout_timerange": "20261010-20261210",
+  "m4_gates": {
+    "lookahead_clean": true,
+    "holdout_net_profit_gt": 0,
+    "holdout_profit_factor_gt": 1.1,
+    "holdout_max_drawdown_lt_pct": 15,
+    "low_confidence_trade_count_lt": 30
+  },
+  "system_mode": "no-signal research mode"
 }

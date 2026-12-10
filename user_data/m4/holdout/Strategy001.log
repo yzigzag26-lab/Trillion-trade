@@ -1,0 +1,192 @@
+2026-12-10 13:47:57,600 - freqtrade - INFO - freqtrade 2026.9
+2026-12-10 13:47:57,903 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-12-10 13:48:00,188 - freqtrade.configuration.load_config - INFO - Using config: user_data/config.m4.json ...
+2026-12-10 13:48:00,191 - freqtrade.loggers - INFO - Enabling colorized output.
+2026-12-10 13:48:00,191 - freqtrade.loggers - INFO - Logfile configured
+2026-12-10 13:48:00,191 - freqtrade.loggers - INFO - Verbosity set to 0
+2026-12-10 13:48:00,192 - freqtrade.configuration.configuration - INFO - Using additional Strategy lookup path: user_data/strategies/candidates
+2026-12-10 13:48:00,192 - freqtrade.configuration.configuration - INFO - Using max_open_trades: 3 ...
+2026-12-10 13:48:00,192 - freqtrade.configuration.configuration - INFO - Parameter --timerange detected: 20261010-20261210 ...
+2026-12-10 13:48:00,193 - freqtrade.configuration.configuration - INFO - Using user-data directory: user_data ...
+2026-12-10 13:48:00,194 - freqtrade.configuration.configuration - INFO - Using data directory: user_data/data/binance ...
+2026-12-10 13:48:00,194 - freqtrade.configuration.configuration - INFO - Using user_data/m4/holdout/Strategy001 as backtest directory ...
+2026-12-10 13:48:00,194 - freqtrade.configuration.configuration - INFO - Parameter --export detected: trades ...
+2026-12-10 13:48:00,194 - freqtrade.configuration.configuration - INFO - Parameter --cache=day detected ...
+2026-12-10 13:48:00,195 - freqtrade.configuration.configuration - INFO - Using "feather" to store OHLCV data.
+2026-12-10 13:48:00,195 - freqtrade.configuration.configuration - INFO - Filter trades by timerange: 20261010-20261210
+2026-12-10 13:48:00,195 - freqtrade.exchange.check_exchange - INFO - Checking exchange...
+2026-12-10 13:48:00,203 - freqtrade.exchange.check_exchange - INFO - Exchange "binance" is officially supported by the Freqtrade development team.
+2026-12-10 13:48:00,204 - freqtrade.configuration.configuration - INFO - Using pairlist from configuration.
+2026-12-10 13:48:00,204 - freqtrade.configuration.config_validation - INFO - Validating configuration ...
+2026-12-10 13:48:00,205 - freqtrade.commands.optimize_commands - INFO - Starting freqtrade in Backtesting mode
+2026-12-10 13:48:00,206 - freqtrade.exchange.exchange - INFO - Instance is running with dry_run enabled
+2026-12-10 13:48:00,206 - freqtrade.exchange.exchange - INFO - Using CCXT 4.5.97
+2026-12-10 13:48:00,207 - freqtrade.exchange.exchange - INFO - Applying additional ccxt config: {'urls': {'api': {'public': 'https://data-api.binance.vision/api/v3'}}, 'options': {'fetchMarkets': 
+{'types': ['spot']}}}
+2026-12-10 13:48:00,210 - freqtrade.exchange.exchange - INFO - Applying additional ccxt config: {'urls': {'api': {'public': 'https://data-api.binance.vision/api/v3'}}, 'options': {'fetchMarkets': 
+{'types': ['spot']}}}
+2026-12-10 13:48:00,214 - freqtrade.exchange.exchange - INFO - Using Exchange "Binance"
+2026-12-10 13:48:01,575 - freqtrade.resolvers.exchange_resolver - INFO - Using resolved exchange class 'Binance' ...
+/workspace/work/tt/user_data/strategies/candidates/Strategy001.py:10: FutureWarning: 'freqtrade.vendor.qtpylib.indicators' is deprecated and will be removed in a future release. Import from technical instead - either the module (`from technical import qtpylib`) or a single function (`from technical.qtpylib import crossed_above`).
+  import freqtrade.vendor.qtpylib.indicators as qtpylib
+2026-12-10 13:48:01,600 - freqtrade.resolvers.iresolver - INFO - Using resolved strategy Strategy001 from '/workspace/work/tt/user_data/strategies/candidates/Strategy001.py'...
+2026-12-10 13:48:01,600 - freqtrade.strategy.hyper - INFO - Loading parameters from file /workspace/work/tt/user_data/strategies/candidates/Strategy001.json
+2026-12-10 13:48:01,601 - freqtrade.resolvers.strategy_resolver - INFO - Override strategy 'stake_currency' with value from the configuration: USDT.
+2026-12-10 13:48:01,601 - freqtrade.resolvers.strategy_resolver - INFO - Override strategy 'stake_amount' with value from the configuration: 100.
+2026-12-10 13:48:01,602 - freqtrade.resolvers.strategy_resolver - INFO - Override strategy 'max_open_trades' with value from the configuration: 3.
+2026-12-10 13:48:01,602 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using minimal_roi: {'0': 0.076, '27': 0.054, '65': 0.038, '150': 0}
+2026-12-10 13:48:01,602 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using timeframe: 5m
+2026-12-10 13:48:01,602 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using stoploss: -0.073
+2026-12-10 13:48:01,602 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using trailing_stop: False
+2026-12-10 13:48:01,603 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using trailing_stop_positive: 0.01
+2026-12-10 13:48:01,603 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using trailing_stop_positive_offset: 0.02
+2026-12-10 13:48:01,603 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using trailing_only_offset_is_reached: False
+2026-12-10 13:48:01,603 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using use_custom_stoploss: False
+2026-12-10 13:48:01,603 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using process_only_new_candles: True
+2026-12-10 13:48:01,603 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using order_types: {'entry': 'limit', 'exit': 'limit', 'stoploss': 'market', 'stoploss_on_exchange': False}
+2026-12-10 13:48:01,604 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using order_time_in_force: {'entry': 'GTC', 'exit': 'GTC'}
+2026-12-10 13:48:01,604 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using stake_currency: USDT
+2026-12-10 13:48:01,604 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using stake_amount: 100
+2026-12-10 13:48:01,604 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using startup_candle_count: 300
+2026-12-10 13:48:01,604 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using use_exit_signal: True
+2026-12-10 13:48:01,604 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using exit_profit_only: True
+2026-12-10 13:48:01,604 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using ignore_roi_if_entry_signal: False
+2026-12-10 13:48:01,605 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using exit_profit_offset: 0.0
+2026-12-10 13:48:01,605 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using disable_dataframe_checks: False
+2026-12-10 13:48:01,605 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using ignore_buying_expired_candle_after: 0
+2026-12-10 13:48:01,605 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using position_adjustment_enable: False
+2026-12-10 13:48:01,605 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using max_entry_position_adjustment: -1
+2026-12-10 13:48:01,605 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using max_open_trades: 3
+2026-12-10 13:48:01,606 - freqtrade.configuration.config_validation - INFO - Validating configuration ...
+2026-12-10 13:48:01,612 - freqtrade.resolvers.iresolver - INFO - Using resolved pairlist StaticPairList from 
+'/workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/pairlist/StaticPairList.py'...
+2026-12-10 13:48:01,618 - freqtrade.optimize.backtesting - INFO - Using fee 0.1000% from config.
+2026-12-10 13:48:01,650 - freqtrade.data.history.datahandlers.idatahandler - WARNING - BTC/USDT, spot, 5m, data ends at 2026-12-09 23:55:00
+2026-12-10 13:48:01,674 - freqtrade.data.history.datahandlers.idatahandler - WARNING - ETH/USDT, spot, 5m, data ends at 2026-12-09 23:55:00
+2026-12-10 13:48:01,695 - freqtrade.data.history.datahandlers.idatahandler - WARNING - SOL/USDT, spot, 5m, data ends at 2026-12-09 23:55:00
+2026-12-10 13:48:01,716 - freqtrade.data.history.datahandlers.idatahandler - WARNING - BNB/USDT, spot, 5m, data ends at 2026-12-09 23:55:00
+2026-12-10 13:48:01,739 - freqtrade.data.history.datahandlers.idatahandler - WARNING - XRP/USDT, spot, 5m, data ends at 2026-12-09 23:55:00
+2026-12-10 13:48:01,754 - freqtrade.optimize.backtesting - INFO - Loading data from 2026-10-08 23:00:00 up to 2026-12-09 23:55:00 (62 days).
+2026-12-10 13:48:02,356 - freqtrade.optimize.backtesting - INFO - Dataload complete. Calculating indicators
+2026-12-10 13:48:02,360 - freqtrade.optimize.backtesting - INFO - Running backtesting for Strategy Strategy001
+2026-12-10 13:48:05,297 - freqtrade.optimize.backtesting - INFO - Backtesting with data from 2026-10-10 00:00:00 up to 2026-12-09 23:55:00 (60 days).
+backtest ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4/4         100% • 0:00:03 • 0:00:00
+backtest ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 17567/17567 100% • 0:00:05 • 0:00:00
+2026-12-10 13:48:07,295 - freqtrade.misc - INFO - dumping json to "user_data/m4/holdout/Strategy001/backtest-result-2026-12-10_13-48-07.meta.json"
+Result for strategy Strategy001
+                                             BACKTESTING REPORT                                              
+┏━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃     Pair ┃ Trades ┃ Avg Profit % ┃ Tot Profit USDT ┃ Tot Profit % ┃ Avg Duration ┃  Win  Draw  Loss  Win% ┃
+┡━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ SOL/USDT │     44 │        -0.15 │          -6.568 │        -0.66 │     15:17:00 │   25     0    19  56.8 │
+│ XRP/USDT │     54 │        -0.21 │         -11.177 │        -1.12 │      7:16:00 │   32     0    22  59.3 │
+│ BTC/USDT │     36 │        -0.85 │         -30.650 │        -3.06 │     14:44:00 │   22     0    14  61.1 │
+│ ETH/USDT │     41 │        -0.86 │         -35.193 │        -3.52 │     15:26:00 │   25     0    16  61.0 │
+│ BNB/USDT │     45 │        -0.83 │         -37.307 │        -3.73 │     19:54:00 │   25     0    20  55.6 │
+│    TOTAL │    220 │        -0.55 │        -120.895 │       -12.09 │     14:12:00 │  129     0    91  58.6 │
+└──────────┴────────┴──────────────┴─────────────────┴──────────────┴──────────────┴────────────────────────┘
+                                           LEFT OPEN TRADES REPORT                                           
+┏━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃     Pair ┃ Trades ┃ Avg Profit % ┃ Tot Profit USDT ┃ Tot Profit % ┃ Avg Duration ┃  Win  Draw  Loss  Win% ┃
+┡━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ BTC/USDT │      1 │         0.17 │           0.167 │         0.02 │      1:10:00 │    1     0     0   100 │
+│ BNB/USDT │      1 │         0.06 │           0.058 │         0.01 │      0:55:00 │    1     0     0   100 │
+│    TOTAL │      2 │         0.11 │           0.225 │         0.02 │      1:02:00 │    2     0     0   100 │
+└──────────┴────────┴──────────────┴─────────────────┴──────────────┴──────────────┴────────────────────────┘
+                                                ENTER TAG STATS                                                
+┏━━━━━━━━━━━┳━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Enter Tag ┃ Entries ┃ Avg Profit % ┃ Tot Profit USDT ┃ Tot Profit % ┃ Avg Duration ┃  Win  Draw  Loss  Win% ┃
+┡━━━━━━━━━━━╇━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━┩
+│     OTHER │     220 │        -0.55 │        -120.895 │       -12.09 │     14:12:00 │  129     0    91  58.6 │
+│     TOTAL │     220 │        -0.55 │        -120.895 │       -12.09 │     14:12:00 │  129     0    91  58.6 │
+└───────────┴─────────┴──────────────┴─────────────────┴──────────────┴──────────────┴────────────────────────┘
+                                                EXIT REASON STATS                                                 
+┏━━━━━━━━━━━━━┳━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Exit Reason ┃ Exits ┃ Avg Profit % ┃ Tot Profit USDT ┃ Tot Profit % ┃    Avg Duration ┃  Win  Draw  Loss  Win% ┃
+┡━━━━━━━━━━━━━╇━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━┩
+│         roi │   194 │          0.3 │          58.361 │         5.84 │        10:01:00 │  127     0    67  65.5 │
+│  force_exit │     2 │         0.11 │           0.225 │         0.02 │         1:02:00 │    2     0     0   100 │
+│   stop_loss │    24 │        -7.48 │        -179.481 │       -17.95 │ 2 days, 1:03:00 │    0     0    24     0 │
+│       TOTAL │   220 │        -0.55 │        -120.895 │       -12.09 │        14:12:00 │  129     0    91  58.6 │
+└─────────────┴───────┴──────────────┴─────────────────┴──────────────┴─────────────────┴────────────────────────┘
+                                                        MIXED TAG STATS                                                        
+┏━━━━━━━━━━━┳━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Enter Tag ┃ Exit Reason ┃ Trades ┃ Avg Profit % ┃ Tot Profit USDT ┃ Tot Profit % ┃    Avg Duration ┃  Win  Draw  Loss  Win% ┃
+┡━━━━━━━━━━━╇━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━┩
+│           │         roi │    194 │          0.3 │          58.361 │         5.84 │        10:01:00 │  127     0    67  65.5 │
+│           │  force_exit │      2 │         0.11 │           0.225 │         0.02 │         1:02:00 │    2     0     0   100 │
+│           │   stop_loss │     24 │        -7.48 │        -179.481 │       -17.95 │ 2 days, 1:03:00 │    0     0    24     0 │
+│     TOTAL │             │    220 │        -0.55 │        -120.895 │       -12.09 │        14:12:00 │  129     0    91  58.6 │
+└───────────┴─────────────┴────────┴──────────────┴─────────────────┴──────────────┴─────────────────┴────────────────────────┘
+                                   SUMMARY METRICS                                    
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+┃ Metric                                 ┃ Value                                     ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┩
+│ Backtesting from                       │ 2026-10-10 00:00:00                       │
+│ Backtesting to                         │ 2026-12-09 23:55:00                       │
+│ Trading Mode                           │ Spot                                      │
+│ Max open trades                        │ 3                                         │
+│                                        │                                           │
+│ Total/Daily Avg Trades                 │ 220 / 3.67                                │
+│ Starting balance                       │ 1000 USDT                                 │
+│ Final balance                          │ 879.105 USDT                              │
+│ Absolute profit                        │ -120.895 USDT                             │
+│ Total profit %                         │ -12.09%                                   │
+│ CAGR %                                 │ -54.34%                                   │
+│ Sharpe (closed trades)                 │ -15.36                                    │
+│ Sortino (closed trades)                │ -11.68                                    │
+│ Calmar (closed trades)                 │ -28.60                                    │
+│ SQN                                    │ -3.25                                     │
+│ Mean profit p-value                    │ 0.001355                                  │
+│ Profit factor                          │ 0.33                                      │
+│ Expectancy (Ratio)                     │ -0.55 (-0.28)                             │
+│ Avg. daily profit                      │ -2.015 USDT                               │
+│ Avg. stake amount                      │ 99.842 USDT                               │
+│ Market change                          │ -40.17%                                   │
+│ Total trade volume                     │ 43897.23 USDT                             │
+│                                        │                                           │
+│ Best Pair                              │ SOL/USDT -0.66%                           │
+│ Worst Pair                             │ BNB/USDT -3.73%                           │
+│ Best trade                             │ SOL/USDT 3.81%                            │
+│ Worst trade                            │ BTC/USDT -7.49%                           │
+│ Best day                               │ 8.003 USDT                                │
+│ Worst day                              │ -22.461 USDT                              │
+│ Days win/draw/lose                     │ 32 / 5 / 24                               │
+│ Min/Max/Avg. Duration Winners          │ 0d 00:55 / 8d 13:10 / 0d 08:20            │
+│ Min/Max/Avg. Duration Losers           │ 0d 02:30 / 7d 09:15 / 0d 22:30            │
+│ Max Consecutive Wins / Loss            │ 11 / 6                                    │
+│ Rejected Entry signals                 │ 222                                       │
+│ Entry/Exit Timeouts                    │ 0 / 0                                     │
+│                                        │                                           │
+│ Min/Max balance (closed trades)        │ 867.071 USDT / 1001.922 USDT              │
+│ Max % of account underwater            │ 13.46%                                    │
+│ Absolute drawdown                      │ 134.851 USDT (13.46%)                     │
+│ Drawdown duration                      │ 53 days 13:15:00                          │
+│ Profit at drawdown start               │ 1.922 USDT                                │
+│ Profit at drawdown end                 │ -132.929 USDT                             │
+│ Drawdown start                         │ 2026-10-12 07:15:00                       │
+│ Drawdown end                           │ 2026-12-04 20:30:00                       │
+│                                        │                                           │
+│ Wallet based Metrics                   │                                           │
+│ Min/Max balance (wallet balance)       │ 860.45 USDT / 1002.554 USDT               │
+│ Min/Max balance dates (wallet balance) │ 2026-12-05 19:50:00 / 2026-10-12 01:05:00 │
+│ Max % of account underwater (balance)  │ 14.17%                                    │
+│ Absolute drawdown (wallet balance)     │ 142.104 USDT (14.17%)                     │
+│ Drawdown duration                      │ 54 days 18:45:00                          │
+│ Profit at drawdown start               │ 2.554 USDT                                │
+│ Profit at drawdown end                 │ -139.55 USDT                              │
+│ Drawdown start                         │ 2026-10-12 01:05:00                       │
+│ Drawdown end                           │ 2026-12-05 19:50:00                       │
+│ Sharpe (daily wallet balance)          │ -6.83                                     │
+│ Sortino (daily wallet balance)         │ -7.73                                     │
+│ Calmar (daily wallet balance)          │ -27.07                                    │
+└────────────────────────────────────────┴───────────────────────────────────────────┘
+
+Backtested 2026-10-10 00:00:00 -> 2026-12-09 23:55:00 | Max open trades : 3
+                                                           STRATEGY SUMMARY                                                            
+┏━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━┓
+┃    Strategy ┃ Trades ┃ Avg Profit % ┃ Tot Profit USDT ┃ Tot Profit % ┃ Avg Duration ┃  Win  Draw  Loss  Win% ┃             Drawdown ┃
+┡━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━┩
+│ Strategy001 │    220 │        -0.55 │        -120.895 │       -12.09 │     14:12:00 │  129     0    91  58.6 │ 134.851 USDT  13.46% │
+└─────────────┴────────┴──────────────┴─────────────────┴──────────────┴──────────────┴────────────────────────┴──────────────────────┘
+Extracted backtest-result-2026-12-10_13-48-07.json -> user_data/m4/holdout/Strategy001.json

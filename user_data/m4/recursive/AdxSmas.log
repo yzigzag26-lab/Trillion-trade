@@ -1,0 +1,96 @@
+2026-12-10 12:42:58,222 - freqtrade - INFO - freqtrade 2026.9
+2026-12-10 12:42:58,605 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-12-10 12:43:00,714 - freqtrade.configuration.load_config - INFO - Using config: user_data/config.m4.json ...
+2026-12-10 12:43:00,717 - freqtrade.loggers - INFO - Enabling colorized output.
+2026-12-10 12:43:00,717 - freqtrade.loggers - INFO - Logfile configured
+2026-12-10 12:43:00,718 - freqtrade.loggers - INFO - Verbosity set to 0
+2026-12-10 12:43:00,718 - freqtrade.configuration.configuration - INFO - Using additional Strategy lookup path: user_data/strategies/candidates
+2026-12-10 12:43:00,719 - freqtrade.configuration.configuration - INFO - Parameter --timerange detected: 20260612-20261010 ...
+2026-12-10 12:43:00,719 - freqtrade.configuration.configuration - INFO - Using user-data directory: user_data ...
+2026-12-10 12:43:00,719 - freqtrade.configuration.configuration - INFO - Using data directory: user_data/data/binance ...
+2026-12-10 12:43:00,720 - freqtrade.configuration.configuration - INFO - Using pairs ['BTC/USDT']
+2026-12-10 12:43:00,720 - freqtrade.configuration.configuration - INFO - Using "feather" to store OHLCV data.
+2026-12-10 12:43:00,720 - freqtrade.configuration.configuration - INFO - Filter trades by timerange: 20260612-20261010
+2026-12-10 12:43:00,720 - freqtrade.configuration.configuration - INFO - Startup candle to be used on recursive analysis: ['199', '499', '999', '1999']
+2026-12-10 12:43:00,721 - freqtrade.exchange.check_exchange - INFO - Checking exchange...
+2026-12-10 12:43:00,729 - freqtrade.exchange.check_exchange - INFO - Exchange "binance" is officially supported by the Freqtrade development team.
+2026-12-10 12:43:00,730 - freqtrade.configuration.config_validation - INFO - Validating configuration ...
+/workspace/work/tt/user_data/strategies/candidates/AdxSmas.py:5: FutureWarning: 'freqtrade.vendor.qtpylib.indicators' is deprecated and will be removed in a future release. Import from technical instead - either the module (`from technical import qtpylib`) or a single function (`from technical.qtpylib import crossed_above`).
+  import freqtrade.vendor.qtpylib.indicators as qtpylib
+2026-12-10 12:43:00,774 - freqtrade.optimize.analysis.recursive_helpers - INFO - Recursive test of AdxSmas.py started.
+2026-12-10 12:43:00,776 - freqtrade.exchange.exchange - INFO - Instance is running with dry_run enabled
+2026-12-10 12:43:00,776 - freqtrade.exchange.exchange - INFO - Using CCXT 4.5.97
+2026-12-10 12:43:00,777 - freqtrade.exchange.exchange - INFO - Applying additional ccxt config: {'urls': {'api': {'public': 'https://data-api.binance.vision/api/v3'}}, 'options': {'fetchMarkets': 
+{'types': ['spot']}}}
+2026-12-10 12:43:00,780 - freqtrade.exchange.exchange - INFO - Applying additional ccxt config: {'urls': {'api': {'public': 'https://data-api.binance.vision/api/v3'}}, 'options': {'fetchMarkets': 
+{'types': ['spot']}}}
+2026-12-10 12:43:00,785 - freqtrade.exchange.exchange - INFO - Using Exchange "Binance"
+2026-12-10 12:43:02,148 - freqtrade.resolvers.exchange_resolver - INFO - Using resolved exchange class 'Binance' ...
+2026-12-10 12:43:02,150 - freqtrade.resolvers.iresolver - INFO - Using resolved strategy AdxSmas from '/workspace/work/tt/user_data/strategies/candidates/AdxSmas.py'...
+2026-12-10 12:43:02,151 - freqtrade.strategy.hyper - INFO - Found no parameter file.
+2026-12-10 12:43:02,152 - freqtrade.resolvers.strategy_resolver - INFO - Override strategy 'stake_currency' with value from the configuration: USDT.
+2026-12-10 12:43:02,152 - freqtrade.resolvers.strategy_resolver - INFO - Override strategy 'stake_amount' with value from the configuration: 100.
+2026-12-10 12:43:02,152 - freqtrade.resolvers.strategy_resolver - INFO - Override strategy 'max_open_trades' with value from the configuration: 3.
+2026-12-10 12:43:02,152 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using minimal_roi: {'0': 0.1}
+2026-12-10 12:43:02,153 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using timeframe: 1h
+2026-12-10 12:43:02,153 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using stoploss: -0.25
+2026-12-10 12:43:02,153 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using trailing_stop: False
+2026-12-10 12:43:02,153 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using trailing_stop_positive_offset: 0.0
+2026-12-10 12:43:02,153 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using trailing_only_offset_is_reached: False
+2026-12-10 12:43:02,153 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using use_custom_stoploss: False
+2026-12-10 12:43:02,154 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using process_only_new_candles: True
+2026-12-10 12:43:02,154 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using order_types: {'entry': 'limit', 'exit': 'limit', 'stoploss': 'limit', 'stoploss_on_exchange': False, 
+'stoploss_on_exchange_interval': 60}
+2026-12-10 12:43:02,154 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using order_time_in_force: {'entry': 'GTC', 'exit': 'GTC'}
+2026-12-10 12:43:02,154 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using stake_currency: USDT
+2026-12-10 12:43:02,154 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using stake_amount: 100
+2026-12-10 12:43:02,155 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using startup_candle_count: 200
+2026-12-10 12:43:02,155 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using use_exit_signal: True
+2026-12-10 12:43:02,155 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using exit_profit_only: False
+2026-12-10 12:43:02,155 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using ignore_roi_if_entry_signal: False
+2026-12-10 12:43:02,155 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using exit_profit_offset: 0.0
+2026-12-10 12:43:02,155 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using disable_dataframe_checks: False
+2026-12-10 12:43:02,156 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using ignore_buying_expired_candle_after: 0
+2026-12-10 12:43:02,156 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using position_adjustment_enable: False
+2026-12-10 12:43:02,156 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using max_entry_position_adjustment: -1
+2026-12-10 12:43:02,156 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using max_open_trades: 3
+2026-12-10 12:43:02,156 - freqtrade.configuration.config_validation - INFO - Validating configuration ...
+2026-12-10 12:43:02,164 - freqtrade.resolvers.iresolver - INFO - Using resolved pairlist StaticPairList from 
+'/workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/pairlist/StaticPairList.py'...
+2026-12-10 12:43:02,168 - freqtrade.optimize.backtesting - INFO - Using fee 0.1000% from config.
+2026-12-10 12:43:02,169 - freqtrade.optimize.analysis.recursive - INFO - Using pair BTC/USDT only for recursive analysis. Replacing whitelist.
+2026-12-10 12:43:02,200 - freqtrade.data.history.datahandlers.idatahandler - WARNING - BTC/USDT, spot, 1h, data starts at 2026-06-12 00:00:00
+2026-12-10 12:43:02,212 - freqtrade.optimize.backtesting - INFO - Loading data from 2026-06-12 00:00:00 up to 2026-10-10 00:00:00 (120 days).
+2026-12-10 12:43:02,213 - freqtrade.configuration.timerange - WARNING - Moving start-date by 200 candles to account for startup time.
+2026-12-10 12:43:02,242 - freqtrade.loggers.set_log_levels - INFO - Reducing verbosity for bias tester.
+2026-12-10 12:43:02,242 - freqtrade.optimize.analysis.recursive - INFO - Calculating indicators to test lookahead on indicators.
+2026-12-10 12:43:02,261 - freqtrade.data.history.datahandlers.idatahandler - WARNING - BTC/USDT, spot, 1h, data starts at 2026-06-12 00:00:00
+2026-12-10 12:43:02,270 - freqtrade.optimize.backtesting - INFO - Loading data from 2026-06-12 00:00:00 up to 2026-06-12 10:00:00 (0 days).
+2026-12-10 12:43:02,270 - freqtrade.configuration.timerange - WARNING - Moving start-date by 200 candles to account for startup time.
+2026-12-10 12:43:02,280 - freqtrade.optimize.analysis.recursive - INFO - Calculating indicators using startup candle of 199.
+2026-12-10 12:43:02,306 - freqtrade.optimize.backtesting - INFO - Loading data from 2026-10-01 16:00:00 up to 2026-10-10 00:00:00 (8 days).
+2026-12-10 12:43:02,314 - freqtrade.optimize.analysis.recursive - INFO - Calculating indicators using startup candle of 200.
+2026-12-10 12:43:02,350 - freqtrade.optimize.backtesting - INFO - Loading data from 2026-10-01 15:00:00 up to 2026-10-10 00:00:00 (8 days).
+2026-12-10 12:43:02,359 - freqtrade.optimize.analysis.recursive - INFO - Calculating indicators using startup candle of 499.
+2026-12-10 12:43:02,388 - freqtrade.optimize.backtesting - INFO - Loading data from 2026-09-19 04:00:00 up to 2026-10-10 00:00:00 (20 days).
+2026-12-10 12:43:02,399 - freqtrade.optimize.analysis.recursive - INFO - Calculating indicators using startup candle of 999.
+2026-12-10 12:43:02,429 - freqtrade.optimize.backtesting - INFO - Loading data from 2026-08-29 08:00:00 up to 2026-10-10 00:00:00 (41 days).
+2026-12-10 12:43:02,443 - freqtrade.optimize.analysis.recursive - INFO - Calculating indicators using startup candle of 1999.
+2026-12-10 12:43:02,456 - freqtrade.exchange.exchange - WARNING - Using 2 calls to get OHLCV. This can result in slower operations for the bot. Please check if you really need 1999 candles for your 
+strategy.
+2026-12-10 12:43:02,472 - freqtrade.optimize.backtesting - INFO - Loading data from 2026-07-18 16:00:00 up to 2026-10-10 00:00:00 (83 days).
+2026-12-10 12:43:02,494 - freqtrade.loggers.set_log_levels - INFO - Restoring log verbosity.
+2026-12-10 12:43:02,495 - freqtrade.optimize.analysis.recursive - INFO - Start checking for recursive bias
+2026-12-10 12:43:02,503 - freqtrade.optimize.analysis.recursive - INFO - Start checking for lookahead bias on indicators only
+2026-12-10 12:43:02,504 - freqtrade.optimize.analysis.recursive - INFO - Check indicators at 2026-06-12T10:00:00
+2026-12-10 12:43:02,505 - freqtrade.optimize.analysis.recursive - INFO - No lookahead bias on indicators found.
+2026-12-10 12:43:02,506 - freqtrade.optimize.analysis.recursive_helpers - INFO - Checking recursive and indicator-only lookahead bias of indicators of AdxSmas.py took 2 seconds.
+Startup candle 1999 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5/5 100% • 0:00:00 • 0:00:00
+                           Recursive Analysis                           
+┏━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━┳━━━━━━━━┳━━━━━━━━┓
+┃ Indicators ┃    199 ┃ 200 (from strategy) ┃    499 ┃    999 ┃   1999 ┃
+┡━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━╇━━━━━━━━╇━━━━━━━━┩
+│        adx │ 0.001% │              0.001% │ 0.000% │      - │      - │
+│      short │ 0.000% │              0.000% │ 0.000% │ 0.000% │ 0.000% │
+│       long │ 0.000% │              0.000% │ 0.000% │ 0.000% │ 0.000% │
+└────────────┴────────┴─────────────────────┴────────┴────────┴────────┘

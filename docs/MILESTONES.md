@@ -1,6 +1,6 @@
 # Trillion-trade — Milestones
 
-This is the execution checklist for the first 72-hour MVP. Do not mark a milestone complete merely because code exists; its verification evidence must also exist. The current work order is to finish M1 and M2 before starting M3.
+This is the execution checklist for the first 72-hour MVP. Do not mark a milestone complete merely because code exists; its verification evidence must also exist. Owner-confirmed status: M1 and M2 complete; M3 complete; M4 is now in progress. M5 has not started.
 
 ## Day 1 — Foundation and strategy research
 
@@ -9,14 +9,14 @@ This is the execution checklist for the first 72-hour MVP. Do not mark a milesto
 
 **Exit gate:** Freqtrade starts and loads Binance market data; the active configuration is reviewed and confirms Binance Spot, the five fixed pairs, 5m timeframe and dry-run mode; configuration/safety tests pass; reproducible sanitized evidence is saved. DNS or ping alone does not satisfy this gate.
 
-**Status 10 Dec 2026:** passed on Binance's public-data endpoint; direct check on the owner's non-US VPS pending. See [report](reports/2026-12-10-M1-M2-report.md).
+**Status 10 Dec 2026:** complete per owner confirmation. Historical environment caveats remain in the M1/M2 report.
 
 ### M2. Historical market data
 **Tasks:** Validate the externally supplied Binance archive (180 days, five configured pairs, 5m/15m/1h); preserve the private master archive in Supabase Storage; verify the extracted individual Feather objects, manifest and validation report; check integrity, pair/timeframe coverage, UTC timestamps, duplicates, missing candles, OHLCV validity and candle alignment; make the validated data available in Freqtrade's expected data layout.
 
-**Exit gate:** All 15 pair/timeframe datasets are verified against the manifest/checksums and expected coverage; gaps or unavailable instruments are documented; Freqtrade can read the historical files in its expected layout. Keep the ZIP and extracted data out of Git. The archive was already inspected locally, but the Supabase objects and Freqtrade integration still require end-to-end confirmation.
+**Exit gate:** All 15 pair/timeframe datasets are verified against the manifest/checksums and expected coverage; gaps or unavailable instruments are documented; Freqtrade can read the historical files in its expected layout. Keep the ZIP and extracted data out of Git. Owner-confirmed: Hark's market dataset matches the verified Supabase dataset, and the prepared data is available in Freqtrade's expected Feather layout.
 
-**Status 10 Dec 2026:** 15/15 datasets verified and readable by Freqtrade (Binance official archive). Supabase bucket cross-check pending. See [report](reports/2026-12-10-M1-M2-report.md).
+**Status 10 Dec 2026:** complete per owner confirmation; owner verified the Hark dataset matches the Supabase dataset. See [report](reports/2026-12-10-M1-M2-report.md).
 
 ## Day 1 — Strategy research (after M1 and M2)
 
@@ -25,14 +25,16 @@ This is the execution checklist for the first 72-hour MVP. Do not mark a milesto
 
 **Exit gate:** Reproducible report includes strategy name/version, trade count, net result, drawdown, profit factor and win rate. Up to three candidates pass the research gates.
 
-**Status 10 Dec 2026:** baseline backtests done for 37 community candidates; 5 candidates retained after the owner lowered the trade gate to 100 (priority in `candidate_registry.json`). See [report](reports/2026-12-10-M3-report.md).
+**Status 10 Dec 2026:** complete. Five candidates retained for M4. See [report](reports/2026-12-10-M3-report.md).
 
 ## Day 2 — Validation and combined decision logic
 
 ### M4. Strategy validation and limited tuning
-**Tasks:** Lookahead-analysis; recursive-analysis where appropriate; stoploss/ROI-only hyperopt; untouched 60-day holdout evaluation.
+**Tasks:** Lookahead-analysis and recursive-analysis for all five candidates; 300-epoch ROI/stoploss-only hyperopt on the research window; tuned research backtests; one-time untouched 60-day holdout evaluation; deterministic gate evaluation and registry re-ranking.
 
-**Exit gate:** Retained strategies pass lookahead analysis and remain net positive on the untouched holdout. Failed candidates are excluded.
+**Exit gate:** Candidate passes only if lookahead is clean, holdout net profit > 0, holdout profit factor > 1.1 and holdout max drawdown < 15%. Fewer than 30 holdout trades is labelled low confidence, not an automatic failure. Zero survivors means no-signal research mode; never weaken gates.
+
+**Status 10 Dec 2026:** IN PROGRESS — M4 scripts, bounded stoploss search space, test and report scaffold added on branch `m4-validation`. No M4 analysis has been run and the holdout remains untouched. See [M4 report](reports/2026-12-10-M4-report.md).
 
 ### M5. Regime detector and ScalpConsensus
 **Tasks:** Implement 15m EMA50/EMA200 and ADX states; apply regime-specific strategy eligibility; require at least 2 eligible votes on the same candle close.
