@@ -22,7 +22,7 @@ The following remain unchanged:
 - CCXT remains the exchange adapter.
 - Binance spot remains the MVP venue. The externally supplied historical archive removes the need for Arena to download the historical window itself, but it does not prove runtime connectivity to Binance's public API; fresh market data will still require a reachable Binance endpoint.
 - The five fixed pairs remain BTC/USDT, ETH/USDT, SOL/USDT, BNB/USDT, XRP/USDT.
-- 5m remains the primary timeframe; 15m remains regime context; 1h remains research context only.
+- 5m remains the primary strategy timeframe; 15m provides primary regime classification and 1h provides higher-timeframe regime context. The precise 1h confirmation rule must be specified and tested before implementation.
 - The existing candidate-strategy audit, 120-day selection / 60-day untouched holdout, lookahead-analysis, and stoploss/ROI-only tuning gates remain unchanged.
 - ScalpConsensus remains the deterministic strategy-combination point.
 - The independent deterministic risk controls remain authoritative.
