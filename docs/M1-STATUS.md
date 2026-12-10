@@ -1,67 +1,73 @@
-# M1 implementation status — environment and safe configuration
+# M1 implementation status — Binance data and safe configuration
 
-## Environment prepared
+**Updated:** 10 December 2026  
+**Project source of truth:** Binance spot; Freqtrade/CCXT; dry-run only.
 
-- Provider: Arena.ai-managed ephemeral Linux sandbox (not a dedicated cloud VM).
-- OS: Debian GNU/Linux 12 (bookworm), x86_64.
-- Python: 3.11.2.
-- Freqtrade: 2026.9 (installed from PyPI using the official documented PyPI alternative); CCXT 4.5.97; TA-Lib 0.8.4.
-- Git: 2.39.5.
-- Docker: unavailable (`docker` command not installed).
-- Resources observed: 3.8 GiB RAM, approximately 20 GiB free disk at start. No paid services or permanent servers were started.
-- Installation used an isolated `.venv` and pinned package set in `requirements-m1.txt`. `.venv` is ignored and is not committed.
+## Current data decision
 
-## Existing-project review and minimal corrections
+Binance remains the sole exchange/data venue for the MVP. The OKX/Kraken alternative-provider investigation is no longer required for the current historical-data task.
 
-- The PRD/TAD/milestone documents agree on Binance spot, the five fixed pairs, 5m main timeframe, 15m context timeframe, dry-run, and three concurrent paper positions. The existing `ScalpConsensus` is an intentional fail-closed placeholder and does not implement the later 15m regime/consensus logic yet.
-- The pre-existing config included partial `telegram` and `api_server` objects. Freqtrade 2026.9 rejects these objects unless their credential/config fields are supplied, even with `enabled: false`. Those unused objects are now omitted so Telegram and API server remain at Freqtrade's disabled defaults and no dummy credentials/secrets are introduced.
-- Passing the configured strategy directory again with `--strategy-path` caused Freqtrade to scan the default directory twice and report duplicate `ScalpConsensus` entries. The redundant option was removed from Compose; standard user-data discovery returns one strategy with status `OK`.
-- Older M1 status text saying all outbound network was unavailable was no longer accurate for this sandbox: PyPI and GitHub were reachable, but Binance's public API endpoint was not.
+Hark Pro has supplied a ZIP archive that is reported to contain:
+- Five pairs: BTC/USDT, ETH/USDT, SOL/USDT, BNB/USDT and XRP/USDT.
+- Three timeframes: 5m, 15m and 1h.
+- A 180-day historical window.
 
-## Verification results
+**Important status distinction:** The archive has been reported as obtained, but its bytes have not yet been inspected by this repository or validated by Arena. Pair/timeframe coverage, exact date range, file format, UTC timestamps, duplicates, missing candles, candle alignment and data integrity remain **NOT VERIFIED** until the ZIP is made accessible to the build environment and checks are run.
 
-| Check | Result | Evidence |
+The planned workflow is to retain a private persistent copy (Supabase Storage is the proposed destination, subject to project/bucket setup and storage-limit checks), then extract/convert the files into Freqtrade's expected local data layout. The dataset itself must not be committed to Git.
+
+## Existing M1 foundation
+
+The following results were reported from the earlier Arena-managed Debian 12 sandbox and remain historical environment evidence, not proof of a currently running service:
+- Python 3.11.2; Freqtrade 2026.9; CCXT 4.5.97; TA-Lib 0.8.4.
+- Six configuration safety tests passed.
+- JSON syntax and Freqtrade show-config passed.
+- ScalpConsensus was discoverable with status OK.
+- Docker was unavailable in that sandbox.
+- The checked-in configuration uses Binance spot, the five fixed pairs, 5m timeframe and dry_run: true.
+
+## Network-access distinction
+
+The earlier Arena sandbox could resolve Binance DNS but its HTTPS/TLS connections to Binance's public API were reset before an HTTP response. That prevented Arena from downloading historical data directly and prevented market metadata retrieval in that sandbox.
+
+The externally supplied ZIP can bypass the need for Arena to download the **historical research window** from Binance. It does **not** establish that the eventual running Freqtrade service can reach Binance for fresh market data. Runtime public-API connectivity must still be verified in the intended deployment environment before dry-run operation can be accepted.
+
+No API credentials, account endpoints, live orders, trading permissions or withdrawal permissions are required or permitted for this project.
+
+## Current verification ledger
+
+| Item | Status | Notes |
 |---|---|---|
-| Isolated Freqtrade installation | **PASSED** | Installed Freqtrade 2026.9, CCXT 4.5.97, TA-Lib 0.8.4 in `.venv`. |
-| Config safety tests | **PASSED** | `python -m unittest discover -s tests -v` — 6 tests passed. |
-| JSON syntax | **PASSED** | `python -m json.tool user_data/config.json`. |
-| Freqtrade config validation | **PASSED** | `.venv/bin/freqtrade show-config --config user_data/config.json` exited successfully and showed `dry_run: true`, spot mode, five configured pairs, and max-open-trades 3. |
-| Strategy discovery | **PASSED** | `.venv/bin/freqtrade list-strategies --config user_data/config.json` found `ScalpConsensus` with status `OK`, with no duplicate. |
-| Binance DNS resolution (latest 2026-12-09 check) | **PASSED** | `getent ahosts api.binance.com` resolved `18.238.229.202`; not a DNS failure. |
-| Public Binance HTTPS / ping (latest check) | **FAILED** | `curl` returned `curl: (35) OpenSSL SSL_connect: SSL_ERROR_SYSCALL`; CCXT returned `NetworkError` before receiving any HTTP response. |
-| BTC/USDT public ticker (latest check) | **FAILED** | CCXT public `ticker/price?symbol=BTCUSDT` request returned `NetworkError`; no ticker value received. |
-| BTC/USDT 5m OHLCV sample (latest check) | **FAILED** | CCXT public `klines?symbol=BTCUSDT&interval=5m&limit=3` request returned `NetworkError`; zero candles received. |
-| Freqtrade Binance market metadata (latest check) | **FAILED** | `freqtrade list-markets --config user_data/config.json --base BTC --quote USDT` failed to load `/api/v3/exchangeInfo`, exit code 2 (`ConnectionResetError` / `ExchangeNotAvailable`). |
-| Small historical candle download | **FAILED / no data saved** | Earlier one-day BTC/USDT 5m Freqtrade `download-data` attempt failed at market loading. The 180-day target was not attempted. |
-| Dry-run trade startup | **BLOCKED / NOT TESTED in latest check** | This check skipped startup because its prerequisite—public Binance connectivity—failed. In an earlier session, startup entered `dry_run` mode and logged the 3-trade cap, then failed because Binance markets could not load. No orders were placed. |
-| Docker image / Compose smoke test | **NOT TESTED** | Docker CLI/daemon is not available in this sandbox. |
+| Binance remains MVP exchange | **CONFIRMED DESIGN** | No exchange migration. |
+| Archive reportedly contains five pairs and 5m/15m/1h | **SUPPLIED — NOT VERIFIED** | Awaiting ZIP access and inspection. |
+| 180-day coverage | **NOT VERIFIED** | Must inspect actual timestamps for each pair/timeframe. |
+| Archive integrity and file format | **NOT VERIFIED** | Inspect ZIP and files before extraction. |
+| UTC consistency, duplicates and missing candles | **NOT VERIFIED** | Required dataset checks. |
+| Freqtrade configuration and strategy discovery | **PASSED IN PRIOR ARENA SESSION** | Historical result; rerun after integration if relevant. |
+| Six config safety tests | **PASSED IN PRIOR ARENA SESSION** | Historical result; rerun on current branch. |
+| Binance public API from prior Arena sandbox | **FAILED** | TLS connection reset before HTTP response. |
+| Binance public API from intended runtime host | **NOT TESTED** | Required for fresh market data and runtime operation. |
+| Historical dataset ingested into Freqtrade | **NOT TESTED** | Awaiting archive transfer and validation. |
+| Backtesting and holdout evaluation | **NOT TESTED** | Must follow data validation. |
+| Dry-run service running successfully | **NOT VERIFIED** | Prior startup was blocked by market metadata access. |
+| Telegram runtime | **NOT TESTED** | Later milestone. |
+| Supabase persistent copy | **PLANNED, NOT CONFIGURED** | Private bucket/project and access method still need setup. |
 
-The 2026-12-09 detailed endpoint probes and raw errors are recorded in [`CHATGPT-HANDOFF.md`](CHATGPT-HANDOFF.md). DNS resolves, while TLS connections are reset before an HTTP response; this is consistent with sandbox egress filtering rather than a DNS issue. No workaround was attempted. The checked-in config still has `dry_run: true`; the earlier dry-run attempt did not become a running service because exchange metadata could not load.
+## Next actions
 
-## Reproduce locally in Linux
+1. Make the ZIP available to the Arena build environment through the agreed private storage/transfer path.
+2. Inspect archive listing and file formats before extraction.
+3. Verify all five pairs and all three timeframes, including actual 180-day coverage.
+4. Check UTC timestamps, duplicate rows, missing intervals, OHLCV validity and 5m/15m/1h alignment.
+5. Preserve the chronological 120-day research / 60-day untouched holdout split.
+6. Integrate validated files into Freqtrade's expected local data directory.
+7. Run configuration/data checks, then strategy research and backtesting.
+8. Separately verify fresh Binance public market-data connectivity from the intended runtime environment before claiming the dry-run service works.
 
-```bash
-python3.11 -m venv .venv
-.venv/bin/python -m pip install --upgrade pip
-.venv/bin/python -m pip install --requirement requirements-m1.txt
-.venv/bin/freqtrade show-config --config user_data/config.json
-.venv/bin/freqtrade list-strategies --config user_data/config.json
-.venv/bin/python -m unittest discover -s tests -v
-```
+## Safety and scope
 
-For a network-enabled environment, validate public Binance access and dry-run startup only with:
-
-```bash
-.venv/bin/freqtrade download-data --config user_data/config.json --pairs BTC/USDT --timeframes 5m --days 1
-.venv/bin/freqtrade trade --config user_data/config.json --strategy ScalpConsensus --dry-run
-```
-
-Do not add exchange keys or enable live trading. The API server and Telegram integration remain unconfigured and disabled. Keep any future Freqtrade API bound to loopback or otherwise protected; do not publish it.
-
-## Remaining M1 blockers
-
-1. Run the public-data download and dry-run startup in an environment with permitted Binance public API egress.
-2. Run the Docker/Compose smoke test on a host with Docker if container startup is required.
-3. Download and inspect the requested 180-day research dataset after access is available; no data coverage claims are made here.
-
-No strategy, risk architecture, pair set, or market type was changed. `ScalpConsensus` intentionally produces no entry signals pending later research and strategy milestones.
+- Keep dry_run: true at all times.
+- Binance public market data only; no account connection or exchange credentials.
+- No live trading, order execution, trading permissions or withdrawal permissions.
+- Preserve the five-pair spot-only MVP, strategy validation gates, risk controls and milestone order.
+- Do not mark dataset validation, backtesting, Telegram or runtime milestones complete without reproducible evidence.
