@@ -112,6 +112,7 @@ def pct(value: float) -> str:
 
 def main() -> int:
     registry = read_json(REGISTRY_PATH)
+    recursive_summary = read_json(ARTIFACTS / "recursive" / "summary.json")
     results = []
     for name in EXPECTED:
         if not (ARTIFACTS / "holdout" / f"{name}.complete").is_file():
@@ -120,7 +121,10 @@ def main() -> int:
         research = strategy_stats(ARTIFACTS / "research" / f"{name}.json", name)
         holdout = strategy_stats(ARTIFACTS / "holdout" / f"{name}.json", name)
         stoploss, roi = tuned_parameters(STRATEGY_DIR / f"{name}.json")
-        recursive = "captured — inspect log" if (ARTIFACTS / "recursive" / f"{name}.log").is_file() else "MISSING"
+        if not (ARTIFACTS / "recursive" / f"{name}.log").is_file() or name not in recursive_summary:
+            raise RuntimeError(f"Recursive-analysis evidence missing for {name}")
+        recursive_item = recursive_summary[name]
+        recursive = f"{recursive_item.get('status', 'unknown')} ({len(recursive_item.get('flags', []))} flagged indicator rows)"
         passed = clean and holdout["net_pct"] > 0 and holdout["profit_factor"] > 1.1 and holdout["max_dd_pct"] < 15.0
         results.append({"strategy": name, "lookahead": clean, "recursive": recursive,
                         "stoploss": stoploss, "roi": roi, "research": research, "holdout": holdout,
@@ -129,8 +133,10 @@ def main() -> int:
     survivors = [r for r in results if r["pass"]]
     survivors.sort(key=lambda r: (r["holdout"]["profit_factor"], r["holdout"]["net_pct"]), reverse=True)
     updated = dict(registry)
+    updated["_comment"] = "M4 retained candidates. Priority is ranked by untouched holdout profit factor, ties broken by holdout net profit. Paper research only; no live execution."
     updated["m4_status"] = "complete"
     updated["m4_holdout_timerange"] = "20261010-20261210"
+    updated["gates"] = {"lookahead_clean": True, "holdout_net_profit_gt": 0, "holdout_profit_factor_gt": 1.1, "holdout_max_drawdown_lt_pct": 15}
     updated["m4_gates"] = {"lookahead_clean": True, "holdout_net_profit_gt": 0,
         "holdout_profit_factor_gt": 1.1, "holdout_max_drawdown_lt_pct": 15,
         "low_confidence_trade_count_lt": 30}
