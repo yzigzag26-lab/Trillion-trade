@@ -19,7 +19,7 @@ Trillion-trade is a crypto market-analysis and paper-trading signal system deliv
 | Area | 72-hour MVP |
 |---|---|
 | Framework | Freqtrade |
-| Exchange/data | Binance spot via Freqtrade/CCXT |
+| Exchange/data | Binance spot via Freqtrade/CCXT; historical candles supplied as an external ZIP archive |
 | Pairs | BTC/USDT, ETH/USDT, SOL/USDT, BNB/USDT, XRP/USDT |
 | Main timeframe | 5m |
 | Context timeframe | 15m |
@@ -35,4 +35,4 @@ The 1% / 3-trade / 3%-daily values are the explicit **72-hour paper-test configu
 
 ## Repository status
 
-The 72-hour plan is the active MVP scope. The broader PRD/TAD v1.0 vision is retained as the long-term product direction, while these v1.1 documents define what is actually built in the first 72 hours. The dual-intelligence addendum is an additive post-MVP design reference only; it does not change current milestones or implementation gates.
+The 72-hour plan is the active MVP scope. The broader PRD/TAD v1.0 vision is retained as the long-term product direction, while these v1.1 documents define the MVP. A Binance historical-data archive has been supplied externally and is awaiting ingestion and validation; this does not yet prove the archive is complete or make Binance's public API reachable from the runtime environment. The dual-intelligence addendum is an additive post-MVP design reference only; it does not change current milestones or implementation gates.
