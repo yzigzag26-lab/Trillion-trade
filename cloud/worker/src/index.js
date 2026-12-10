@@ -6,7 +6,7 @@
 //   SUPABASE_URL, SUPABASE_SERVICE_KEY, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
 // Vars (wrangler.toml): PAIRS, BALANCE, MIN_SCORE
 
-import { parseKlines, add5m, add15m, check, resolve, pnlAfterFees, isAllowed, formatAlert, formatExit } from "./core.js";
+import { parseKlines, add5m, add15m, check, resolve, pnlAfterFees, isAllowed, formatAlert, formatExit, fmtPrice } from "./core.js";
 
 const BINANCE = "https://data-api.binance.vision/api/v3/klines";
 const OKX = "https://www.okx.com/api/v5/market/candles";
@@ -94,6 +94,15 @@ function db(env) {
       return { this_setup_all_pairs: sum(rows), this_setup_this_pair: sum(rows.filter((x) => x.symbol === symbol)) };
     },
   };
+}
+
+// Phone push via ntfy (optional; only when NTFY_TOPIC is set). Never blocks Telegram.
+export async function ntfy(env, title, body, priority = "high", tags = "bell") {
+  if (!env.NTFY_TOPIC) return;
+  try {
+    await withTimeout(fetch(`https://ntfy.sh/${env.NTFY_TOPIC}`, { method: "POST", body,
+      headers: { Title: title, Priority: priority, Tags: tags } }), 4000);
+  } catch (e) { console.log(`ntfy skipped: ${e.message}`); }
 }
 
 async function telegram(env, text, html = false) {
@@ -263,7 +272,9 @@ export async function scan(env, pairs = allPairs(env)) {
     const pnl = pnlAfterFees(s.entry, res.exit_price);
     await D.close(s.id, { ...res, pnl_pct: pnl });
     closedAny = true;
-    if (s.sent) out.push({ html: formatExit({ ...s, ...res, pnl_pct: pnl }) });
+    if (s.sent) out.push({ html: formatExit({ ...s, ...res, pnl_pct: pnl }),
+      push: [`${s.symbol} ${{ win: "target hit", loss: "stop hit", expired: "time up, sell now" }[res.status] || res.status}`,
+        `${pnl >= 0 ? "+" : ""}${(pnl * 100).toFixed(2)}% after fees. Check Telegram.`, res.status === "expired" ? "high" : "default", "checkered_flag"] });
   }
   if (closedAny) for (const r of (await D.learn()) || []) out.push(`Bot learned: ${r.scanner_learn ?? r}`);
 
@@ -282,11 +293,18 @@ export async function scan(env, pairs = allPairs(env)) {
       if (rec) ctx.bot_track_record = rec;
       if (Object.keys(mkt).length) ctx.market_now = mkt;
       ctx.headlines_last_6h = news.length ? news : ["none matched"];
-      out.push({ html: formatAlert(s, balance, await aiRead(env, ctx)) });
+      const ai = await aiRead(env, ctx);
+      const verdict = (ai.match(/^\s*(STRONG|OK|CAUTION)\b/i) || [])[1];
+      out.push({ html: formatAlert(s, balance, ai),
+        push: [`Signal: ${s.symbol} ${s.setup.replace("_", " ")}${verdict ? ` (AI: ${verdict.toUpperCase()})` : ""}`,
+          `Entry ~${fmtPrice(s.entry)}, stop ${fmtPrice(s.stop)}, target ${fmtPrice(s.target)}. Enter within 10 min. Check Telegram.`, "high", "rotating_light"] });
       sent++;
     }
   }
-  for (const m of out) await (m.html ? telegram(env, m.html, true) : telegram(env, m));
+  for (const m of out) {
+    await (m.html ? telegram(env, m.html, true) : telegram(env, m));
+    if (m.push) await ntfy(env, ...m.push);
+  }
   return { sent, closed: closedAny, pairs: Object.keys(c5).length, src };
 }
 
@@ -313,6 +331,7 @@ export default {
       const st = [await telegram(env, "PREVIEW, not a real signal", false),
         await telegram(env, formatAlert(s, Number(env.BALANCE || 3), ai), true),
         await telegram(env, formatExit({ ...s, status: "win", exit_price: s.target, pnl_pct: 0.007, closed_time: t + 3600_000 }), true)];
+      await ntfy(env, "PREVIEW signal: BTCUSDT range bounce (AI: CAUTION)", "Test alert. If you see this, push works.", "high", "rotating_light");
       return Response.json(st);
     }
     if (url.pathname === "/probe") {
