@@ -17,7 +17,7 @@ Start with one Freqtrade deployment and a small set of custom strategy/configura
 | Component | MVP implementation | Responsibility |
 |---|---|---|
 | Exchange adapter | Freqtrade / CCXT Binance connector | Binance spot candles and market access |
-| Historical data | Freqtrade download-data | Download and maintain 5m, 15m, 1h history |
+| Historical data | Supplied Binance ZIP, validated and ingested into Freqtrade's local data directory | Maintain 5m, 15m and 1h history; use direct Freqtrade downloads only for documented gaps or future refreshes |
 | Strategy runtime | Freqtrade strategy interface | Run candidate strategies and ScalpConsensus |
 | Backtest engine | Freqtrade backtesting | Cost-aware historical evaluation |
 | Validation | lookahead-analysis, holdout backtest, optional recursive-analysis | Detect leakage and unstable indicator behavior |
@@ -75,7 +75,7 @@ Do not commit downloaded candle databases, API tokens, Telegram bot tokens, priv
 
 - Main strategy timeframe: 5m.
 - Informative context timeframe: 15m.
-- Download 1h history as requested by the build plan for research/analysis where needed; it is not a new signal timeframe.
+- The supplied archive includes 1h history for higher-timeframe context/research. The currently specified deterministic regime filter is still based on 15m EMA50/EMA200/ADX; do not claim 1h is an implemented signal filter until its rules and tests are explicitly added.
 - 1m and 3m are deferred.
 - Evaluate strategy entries on confirmed candle close according to Freqtrade's strategy execution model.
 - Record UTC timestamps in logs and reports. Render WAT (UTC+1) alongside UTC in Telegram.
@@ -181,7 +181,7 @@ The LLM cannot set signal direction, price levels, size, risk, confidence or pro
 - [ ] `dry_run: true` verified in active config.
 - [ ] Binance spot only; fixed five-pair whitelist.
 - [ ] 5m main and 15m informative timeframes.
-- [ ] 180-day dataset with first-120/final-60 chronological split.
+- [ ] Supplied Binance archive ingested and validated for 180-day coverage; first-120/final-60 chronological split preserved.
 - [ ] Imported strategy code reviewed.
 - [ ] Up to three selected strategies meet research gates.
 - [ ] Lookahead analysis passes.
@@ -196,7 +196,7 @@ The LLM cannot set signal direction, price levels, size, risk, confidence or pro
 
 ## 13. Deferred architecture from TAD v1.0
 
-The following remain part of the long-term design, not the 72-hour implementation: OKX independent verification and controlled failover; dynamic top-five asset ranking; futures data and simulation; independent market-data pipeline; broad multi-timeframe strategy library; correlation-adjusted dynamic weighting; calibrated outcome probability; adaptive learning, champion/challenger and FreqAI; custom PostgreSQL event/audit architecture. Reintroduce each only through a versioned design and test plan.
+The following remain part of the long-term design, not the 72-hour implementation: optional OKX independent verification and controlled failover; dynamic top-five asset ranking; futures data and simulation; independent market-data pipeline; broad multi-timeframe strategy library; correlation-adjusted dynamic weighting; calibrated outcome probability; adaptive learning, champion/challenger and FreqAI; custom PostgreSQL event/audit architecture. Reintroduce each only through a versioned design and test plan.
 
 
 ## 14. Additive dual-intelligence architecture (post-MVP)
