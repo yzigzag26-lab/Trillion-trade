@@ -8,6 +8,7 @@
 
 
 from freqtrade.strategy import IntParameter, IStrategy
+from freqtrade.optimize.space import SKDecimal
 from pandas import DataFrame
 
 # --------------------------------
@@ -102,3 +103,11 @@ class HourBasedStrategy(IStrategy):
             ),
             'exit_long'] = 1
         return dataframe
+
+
+    class HyperOpt:
+        """M4-only bounded stoploss search space; entry/exit logic is unchanged."""
+
+        @staticmethod
+        def stoploss_space():
+            return [SKDecimal(-0.08, -0.02, decimals=3, name="stoploss")]
