@@ -9,10 +9,14 @@ This is the execution checklist for the first 72-hour MVP. Do not mark a milesto
 
 **Exit gate:** Freqtrade starts and loads Binance market data; the active configuration is reviewed and confirms Binance Spot, the five fixed pairs, 5m timeframe and dry-run mode; configuration/safety tests pass; reproducible sanitized evidence is saved. DNS or ping alone does not satisfy this gate.
 
+**Status 10 Dec 2026:** passed on Binance's public-data endpoint; direct check on the owner's non-US VPS pending. See [report](reports/2026-12-10-M1-M2-report.md).
+
 ### M2. Historical market data
 **Tasks:** Validate the externally supplied Binance archive (180 days, five configured pairs, 5m/15m/1h); preserve the private master archive in Supabase Storage; verify the extracted individual Feather objects, manifest and validation report; check integrity, pair/timeframe coverage, UTC timestamps, duplicates, missing candles, OHLCV validity and candle alignment; make the validated data available in Freqtrade's expected data layout.
 
 **Exit gate:** All 15 pair/timeframe datasets are verified against the manifest/checksums and expected coverage; gaps or unavailable instruments are documented; Freqtrade can read the historical files in its expected layout. Keep the ZIP and extracted data out of Git. The archive was already inspected locally, but the Supabase objects and Freqtrade integration still require end-to-end confirmation.
+
+**Status 10 Dec 2026:** 15/15 datasets verified and readable by Freqtrade (Binance official archive). Supabase bucket cross-check pending. See [report](reports/2026-12-10-M1-M2-report.md).
 
 ## Day 1 — Strategy research (after M1 and M2)
 

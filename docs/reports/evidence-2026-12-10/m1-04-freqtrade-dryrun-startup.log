@@ -1,0 +1,40 @@
+2026-12-10 10:25:46,473 - freqtrade.configuration.configuration - INFO - Runmode set to dry_run.
+2026-12-10 10:25:46,474 - freqtrade.configuration.configuration - INFO - Dry run is enabled
+2026-12-10 10:25:46,492 - freqtrade.exchange.exchange - INFO - Applying additional ccxt config: {'urls': {'api': {'public': 'https://data-api.binance.vision/api/v3'}}, 'options': {'fetchMarkets': 
+2026-12-10 10:25:46,496 - freqtrade.exchange.exchange - INFO - Applying additional ccxt config: {'urls': {'api': {'public': 'https://data-api.binance.vision/api/v3'}}, 'options': {'fetchMarkets': 
+2026-12-10 10:25:46,502 - freqtrade.exchange.exchange - INFO - Using Exchange "Binance"
+2026-12-10 10:25:48,385 - freqtrade.resolvers.strategy_resolver - INFO - Override strategy 'stake_amount' with value from the configuration: 330.
+2026-12-10 10:25:48,390 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using stake_amount: 330
+2026-12-10 10:25:48,627 - freqtrade.plugins.pairlistmanager - DEBUG - Whitelist with 5 pairs: ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT', 'XRP/USDT']
+2026-12-10 10:25:48,628 - freqtrade.plugins.pairlistmanager - INFO - Whitelist with 5 pairs: ['BTC/USDT', 'ETH/USDT', 'SOL/USDT', 'BNB/USDT', 'XRP/USDT']
+2026-12-10 10:25:48,630 - freqtrade.resolvers.iresolver - DEBUG - Searching for IProtection CooldownPeriod in '/workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections'
+2026-12-10 10:25:48,631 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/__init__.py as it does not contain class 
+2026-12-10 10:25:48,632 - freqtrade.resolvers.iresolver - DEBUG - Ignoring /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/__pycache__
+2026-12-10 10:25:48,634 - freqtrade.resolvers.iresolver - INFO - Using resolved protection CooldownPeriod from 
+'/workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/cooldown_period.py'...
+2026-12-10 10:25:48,635 - freqtrade.resolvers.iresolver - DEBUG - Searching for IProtection StoplossGuard in '/workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections'
+2026-12-10 10:25:48,636 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/__init__.py as it does not contain class 
+2026-12-10 10:25:48,636 - freqtrade.resolvers.iresolver - DEBUG - Ignoring /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/__pycache__
+2026-12-10 10:25:48,637 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/cooldown_period.py as it does not contain 
+2026-12-10 10:25:48,637 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/iprotection.py as it does not contain class 
+2026-12-10 10:25:48,638 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/low_profit_pairs.py as it does not contain 
+2026-12-10 10:25:48,639 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/max_drawdown_protection.py as it does not 
+2026-12-10 10:25:48,640 - freqtrade.resolvers.iresolver - INFO - Using resolved protection StoplossGuard from 
+'/workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/stoploss_guard.py'...
+2026-12-10 10:25:48,641 - freqtrade.resolvers.iresolver - DEBUG - Searching for IProtection MaxDrawdown in '/workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections'
+2026-12-10 10:25:48,642 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/__init__.py as it does not contain class 
+2026-12-10 10:25:48,643 - freqtrade.resolvers.iresolver - DEBUG - Ignoring /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/__pycache__
+2026-12-10 10:25:48,643 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/cooldown_period.py as it does not contain 
+2026-12-10 10:25:48,644 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/iprotection.py as it does not contain class 
+2026-12-10 10:25:48,645 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/low_profit_pairs.py as it does not contain 
+2026-12-10 10:25:48,647 - freqtrade.resolvers.iresolver - INFO - Using resolved protection MaxDrawdown from 
+'/workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/max_drawdown_protection.py'...
+2026-12-10 10:25:48,647 - freqtrade.resolvers.iresolver - DEBUG - Searching for IProtection LowProfitPairs in '/workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections'
+2026-12-10 10:25:48,649 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/__init__.py as it does not contain class 
+2026-12-10 10:25:48,649 - freqtrade.resolvers.iresolver - DEBUG - Ignoring /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/__pycache__
+2026-12-10 10:25:48,650 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/cooldown_period.py as it does not contain 
+2026-12-10 10:25:48,650 - freqtrade.resolvers.iresolver - DEBUG - Skipping /workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/iprotection.py as it does not contain class 
+2026-12-10 10:25:48,652 - freqtrade.resolvers.iresolver - INFO - Using resolved protection LowProfitPairs from 
+'/workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/protections/low_profit_pairs.py'...
+2026-12-10 10:25:48,653 - freqtrade.worker - INFO - Changing state to: RUNNING
+2026-12-10 10:25:48,683 - freqtrade.rpc.rpc_manager - INFO - Sending rpc message: {'type': warning, 'status': 'Dry run is enabled. All trades are simulated.'}

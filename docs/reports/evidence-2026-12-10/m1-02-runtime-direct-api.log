@@ -1,0 +1,26 @@
+== versions
+Python 3.12.16
+Operating System:	Linux-6.12.110+-aarch64-with-glibc2.41
+Python Version:		Python 3.12.16
+CCXT Version:		4.5.97
+
+Freqtrade Version:	freqtrade 2026.9
+ccxt 4.5.97 talib 0.8.4
+== unittest
+Ran 11 tests in 0.002s
+
+OK
+== json
+exit=0
+== show-config
+exit=0
+== list-strategies
+│ ScalpConsensus │ ScalpConsensus.py │     OK │           No │          0 │           0 │                 0 │               │
+== ccxt load_markets api.binance.com
+ExchangeNotAvailable binance GET https://api.binance.com/api/v3/exchangeInfo 451  {
+  "code": 0,
+  "msg": "Service unavailable from a restricted location according to 'b. Eligibility' in https://www.binance.com/en/terms. 
+== freqtrade list-markets (repo config)
+error."
+}
+2026-12-10 10:19:40,871 - freqtrade - ERROR - Cannot get markets. Reason: Markets were not loaded.

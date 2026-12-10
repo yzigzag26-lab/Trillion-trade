@@ -1,0 +1,33 @@
+{
+    "exchange": {
+        "ccxt_config": {
+            "urls": {
+                "api": {
+                    "public": "https://data-api.binance.vision/api/v3"
+                }
+            },
+            "options": {
+                "fetchMarkets": {
+                    "types": [
+                        "spot"
+                    ]
+                }
+            }
+        },
+        "ccxt_async_config": {
+            "urls": {
+                "api": {
+                    "public": "https://data-api.binance.vision/api/v3"
+                }
+            },
+            "options": {
+                "fetchMarkets": {
+                    "types": [
+                        "spot"
+                    ]
+                }
+            }
+        },
+        "enable_ws": false
+    }
+}
