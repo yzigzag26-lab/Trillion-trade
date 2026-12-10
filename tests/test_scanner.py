@@ -71,3 +71,76 @@ def test_quiet_in_downtrend():
     df5["open_time"] = df15["open_time"].iloc[-1] + np.arange(len(df5)) * 300_000 - 300 * 300_000
     df5["close_time"] = df5["open_time"] + 299_999
     assert check("X", df5, df15) is None
+
+
+# ---------- improver ----------
+from scanner import improver
+
+
+def _closed(n, setup="range_bounce", sym="BTCUSDT", pnl=-0.003, score=1):
+    return pd.DataFrame({"symbol": [sym] * n, "setup": [setup] * n, "score": [score] * n,
+                         "pnl_pct": [pnl] * n, "closed_time": range(n), "sent": [1] * n})
+
+
+def _state():
+    return {"params": {}, "blocked": [], "min_score": {}, "last_tune": 0, "history": []}
+
+
+def test_no_change_below_min_sample():
+    st = _state()
+    assert improver.learn(_closed(improver.MIN_N - 1), st) == []
+    assert st["blocked"] == []
+
+
+def test_blocks_losing_setup_and_unblocks_when_shadow_turns_positive():
+    st = _state()
+    improver.learn(_closed(25), st)
+    assert "range_bounce:BTCUSDT" in st["blocked"] and "range_bounce:*" in st["blocked"]
+    assert not improver.is_allowed(st, "BTCUSDT", "range_bounce", 3)
+    win = _closed(improver.WINDOW, pnl=0.004)
+    win["closed_time"] = range(100, 100 + improver.WINDOW)
+    improver.learn(pd.concat([_closed(25), win]), st)
+    assert st["blocked"] == []
+    assert improver.is_allowed(st, "BTCUSDT", "range_bounce", 0)
+
+
+def test_min_score_raised_when_low_scores_lose():
+    st = _state()
+    lo = _closed(20, score=1, pnl=-0.004)
+    hi = _closed(20, score=3, pnl=0.006)
+    hi["closed_time"] = range(20, 40)
+    improver.learn(pd.concat([lo, hi]), st)
+    assert st["min_score"]["range_bounce"] >= 2
+    assert not improver.is_allowed(st, "ETHUSDT", "range_bounce", 1)
+
+
+def test_state_roundtrip(tmp_path):
+    p = str(tmp_path / "s.json")
+    st = improver.load_state(p)
+    st["blocked"].append("x:*")
+    improver.save_state(st, p)
+    assert improver.load_state(p)["blocked"] == ["x:*"]
+
+
+def test_params_only_accept_known_keys():
+    from scanner.setups import params_with, DEFAULT_PARAMS
+    p = params_with({"pb_target_r": 2.0, "risk_per_trade": 0.5})
+    assert p["pb_target_r"] == 2.0 and "risk_per_trade" not in p
+    assert set(p) == set(DEFAULT_PARAMS)
+
+
+def test_grid_never_touches_risk_or_fees():
+    keys = set(improver.GRID["uptrend_pullback"]) | set(improver.GRID["range_bounce"])
+    assert not any("risk" in k or "fee" in k for k in keys)
+
+
+def test_journal_migrates_old_db(tmp_path):
+    import sqlite3
+    path = str(tmp_path / "old.sqlite")
+    con = sqlite3.connect(path)
+    con.execute("CREATE TABLE signals (id INTEGER PRIMARY KEY, symbol TEXT, setup TEXT, regime TEXT, candle_time INTEGER,"
+                " entry REAL, stop REAL, target REAL, score INTEGER, reasons TEXT, status TEXT DEFAULT 'open',"
+                " closed_time INTEGER, exit_price REAL, pnl_pct REAL, UNIQUE(symbol, setup, candle_time))")
+    con.commit(); con.close()
+    con = journal.connect(path)
+    assert "sent" in [r[1] for r in con.execute("PRAGMA table_info(signals)")]
