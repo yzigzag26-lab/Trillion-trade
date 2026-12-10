@@ -25,6 +25,8 @@ This is the execution checklist for the first 72-hour MVP. Do not mark a milesto
 
 **Exit gate:** Reproducible report includes strategy name/version, trade count, net result, drawdown, profit factor and win rate. Up to three candidates pass the research gates.
 
+**Status 10 Dec 2026:** baseline backtests done for 37 community candidates; 1 passes the gates (`Simple`), 4 near-misses fail only the 200-trade rule. See [report](reports/2026-12-10-M3-report.md).
+
 ## Day 2 — Validation and combined decision logic
 
 ### M4. Strategy validation and limited tuning

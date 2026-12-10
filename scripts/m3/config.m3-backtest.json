@@ -1,0 +1,64 @@
+{
+ "max_open_trades": 3,
+ "stake_currency": "USDT",
+ "stake_amount": 100,
+ "dry_run": true,
+ "dry_run_wallet": 1000,
+ "trading_mode": "spot",
+ "fee": 0.001,
+ "exchange": {
+  "name": "binance",
+  "pair_whitelist": [
+   "BTC/USDT",
+   "ETH/USDT",
+   "SOL/USDT",
+   "BNB/USDT",
+   "XRP/USDT"
+  ],
+  "pair_blacklist": [],
+  "ccxt_config": {
+   "urls": {
+    "api": {
+     "public": "https://data-api.binance.vision/api/v3"
+    }
+   },
+   "options": {
+    "fetchMarkets": {
+     "types": [
+      "spot"
+     ]
+    }
+   }
+  },
+  "ccxt_async_config": {
+   "urls": {
+    "api": {
+     "public": "https://data-api.binance.vision/api/v3"
+    }
+   },
+   "options": {
+    "fetchMarkets": {
+     "types": [
+      "spot"
+     ]
+    }
+   }
+  },
+  "enable_ws": false
+ },
+ "pairlists": [
+  {
+   "method": "StaticPairList"
+  }
+ ],
+ "entry_pricing": {
+  "price_side": "same"
+ },
+ "exit_pricing": {
+  "price_side": "same"
+ },
+ "dataformat_ohlcv": "feather",
+ "datadir": "user_data/data/binance",
+ "user_data_dir": "user_data",
+ "bot_name": "m3"
+}
