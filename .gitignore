@@ -17,3 +17,5 @@ user_data/m4/research/*.json
 user_data/m4/holdout/*.json
 user_data/hyperopt_results/
 user_data/hyperopt.lock
+cloud/worker/node_modules/
+cloud/worker/.wrangler/
