@@ -74,7 +74,7 @@ The 1% per-trade, 3 open-position and 3% daily-stop settings are **MVP paper-sim
 - Review source code and dependencies before running any imported strategy.
 - Backtest candidates over the first 120 days; preserve the final 60 days as an untouched holdout.
 - Rank candidates using net profit after fees, trade count, maximum drawdown and profit factor.
-- Initial selection gates from the 72-hour brief: net profit above zero, at least 200 trades, maximum drawdown below 15%, profit factor above 1.2.
+- Initial selection gates from the 72-hour brief: net profit above zero, at least 100 trades (lowered from 200 by owner decision, 10 Dec 2026), maximum drawdown below 15%, profit factor above 1.2.
 - These are research selection gates for this MVP dataset, not claims of future performance.
 - Run lookahead analysis on selected strategies. Drop strategies that fail.
 - Hyperopt only stoploss and ROI parameters (300–500 epochs in the plan); do not optimize entry logic in v1.

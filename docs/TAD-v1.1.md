@@ -88,7 +88,8 @@ Do not commit downloaded candle databases, API tokens, Telegram bot tokens, priv
 3. Run backtests on the first 120 days of the 180-day dataset.
 4. Preserve the final 60 days as an untouched chronological holdout.
 5. Rank by net results after configured fees, with trade count, drawdown and profit factor visible.
-6. Retain up to three candidates meeting the PRD gates: net profit > 0, at least 200 trades, max drawdown < 15%, profit factor > 1.2.
+6. Retain the candidates meeting the PRD gates (owner decision 10 Dec 2026: up to five, min trades 100): net profit > 0, at least 100 trades, max drawdown < 15%, profit factor > 1.2.
+7. Candidate priority lives in `user_data/strategies/candidates/candidate_registry.json`. When several eligible candidates signal on the same pair and candle, the entry is taken from the highest-priority one (research profit factor, ties by net profit). This does not replace the ScalpConsensus vote rule.
 7. Run lookahead-analysis on each retained strategy; reject failures.
 8. Hyperopt stoploss and ROI only, with 300–500 epochs as a time-boxed starting range.
 9. Re-run each tuned strategy on the untouched 60-day holdout. Retain only those remaining net positive.
