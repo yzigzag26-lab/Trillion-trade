@@ -14,3 +14,4 @@ for strategy in "${M4_CANDIDATES[@]}"; do
     --startup-candle 199 499 999 1999 \
     2>&1 | tee "$M4_OUT/recursive/$strategy.log"
 done
+python scripts/m4/recursive_report.py
