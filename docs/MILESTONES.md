@@ -10,9 +10,9 @@ This is the execution checklist for the first 72-hour MVP. Each milestone has a 
 **Exit gate:** Freqtrade starts, configuration is reviewed, and dry-run mode is confirmed from the active runtime config.
 
 ### M2. Historical market data
-**Tasks:** Download 180 days of 5m, 15m and 1h data for the configured pairs; inspect missing candles and pair availability.
+**Tasks:** Ingest the externally supplied Binance ZIP containing 180 days of 5m, 15m and 1h data for the configured pairs; inspect archive integrity, pair/timeframe coverage, timestamps and missing candles. Do not repeat Arena's blocked historical download unless validation finds gaps.
 
-**Exit gate:** Dataset coverage is recorded; data gaps and unavailable instruments are documented.
+**Exit gate:** Archive integrity and dataset coverage are verified for all five pairs and all three timeframes; data gaps and unavailable instruments are documented. Until those checks pass, the archive is reported as supplied but unvalidated.
 
 ### M3. Candidate strategy audit and baseline backtests
 **Tasks:** Review imported strategy source; backtest candidates on the first 120 days; rank by net-of-fee metrics.
