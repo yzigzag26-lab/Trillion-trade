@@ -1,8 +1,16 @@
-"""Safe ScalpConsensus base strategy (entries still disabled).
+"""ScalpConsensus: regime-aware 2-of-N consensus strategy (M5).
 
-Entries stay fail-closed until candidate strategies pass the M3-M6 research
-and holdout gates. This file already carries the paper risk controls so no
-future entry can run with unlimited sizing or without protections:
+* Regime: 15m EMA50 / EMA200 / ADX (see scalp_core/regime.py). Transition and
+  unknown regimes never enter. The 1h confirmation rule is not yet specified,
+  so it is not applied.
+* Voting: only candidates listed in candidate_registry.json (those that passed
+  M4) can vote; trend strategies vote only in a trend in its direction,
+  mean-reversion strategies only in range; at least 2 independent eligible
+  strategies must agree on the same candle close (scalp_core/consensus.py).
+* Fail-closed: with fewer than 2 validated candidates (the state after M4 on
+  2026-12-10, 0 retained) every candle is NO TRADE.
+
+Paper risk controls (unchanged from M1/M2):
 
 * custom_stake_amount sizes each paper trade so that hitting the stoploss
   loses about 1% of virtual equity, including round-trip fees, capped by
@@ -10,11 +18,30 @@ future entry can run with unlimited sizing or without protections:
 * protections: cooldown after every exit, stoploss guard, 24h max-drawdown
   stop (3% daily loss limit) and low-profit pair lock.
 """
+import importlib.util
+import json
+import logging
+import sys
 from datetime import datetime
+from pathlib import Path
 from typing import Optional
 
+import numpy as np
+import talib.abstract as ta
 from pandas import DataFrame
-from freqtrade.strategy import IStrategy
+from freqtrade.strategy import IStrategy, merge_informative_pair
+
+_HERE = Path(__file__).resolve().parent
+if str(_HERE) not in sys.path:
+    sys.path.insert(0, str(_HERE))
+
+from scalp_core.consensus import LONG, decide, load_candidates  # noqa: E402
+from scalp_core.regime import classify_series  # noqa: E402
+
+logger = logging.getLogger(__name__)
+REGISTRY_PATH = _HERE / "candidates" / "candidate_registry.json"
+CANDIDATE_DIR = _HERE / "candidates"
+REGIME_TIMEFRAME = "15m"
 
 RISK_PER_TRADE = 0.01  # 1% of virtual equity at risk per paper trade
 ASSUMED_FEE_RATE = 0.001  # Binance spot taker fee per side, used if no fee is given
@@ -35,7 +62,7 @@ class ScalpConsensus(IStrategy):
     timeframe = "5m"
     can_short = False
     process_only_new_candles = True
-    startup_candle_count = 210
+    startup_candle_count = 600  # 15m EMA200 needs ~600 candles to converge
 
     minimal_roi = {"0": 0.02}
     stoploss = -0.03
@@ -95,13 +122,89 @@ class ScalpConsensus(IStrategy):
             return 0.0  # too small to respect 1% risk -> skip the trade
         return stake
 
+    # ---------------------------------------------------------------- registry
+    def _registry(self) -> dict:
+        try:
+            return json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
+        except Exception as exc:  # missing/corrupt registry -> no candidates -> no entries
+            logger.warning("ScalpConsensus: cannot read candidate registry (%s); fail closed", exc)
+            return {}
+
+    def informative_pairs(self):
+        pairs = self.dp.current_whitelist() if self.dp else []
+        return [(pair, REGIME_TIMEFRAME) for pair in pairs]
+
+    # ---------------------------------------------------------------- regime
+    def _regime_columns(self, dataframe: DataFrame, pair: str) -> DataFrame:
+        dataframe["regime"] = "unknown"
+        if not self.dp:
+            return dataframe
+        try:
+            inf = self.dp.get_pair_dataframe(pair=pair, timeframe=REGIME_TIMEFRAME)
+        except Exception:
+            inf = None
+        if inf is None or inf.empty:
+            return dataframe
+        inf = inf.copy()
+        inf["ema50"] = ta.EMA(inf, timeperiod=50)
+        inf["ema200"] = ta.EMA(inf, timeperiod=200)
+        inf["adx"] = ta.ADX(inf, timeperiod=14)
+        # merge_informative_pair only exposes a 15m candle once it has closed.
+        merged = merge_informative_pair(dataframe, inf[["date", "ema50", "ema200", "adx"]],
+                                        self.timeframe, REGIME_TIMEFRAME, ffill=True)
+        merged["regime"] = classify_series(merged[f"ema50_{REGIME_TIMEFRAME}"],
+                                           merged[f"ema200_{REGIME_TIMEFRAME}"],
+                                           merged[f"adx_{REGIME_TIMEFRAME}"])
+        return merged
+
+    # ---------------------------------------------------------------- votes
+    def _candidate_votes(self, dataframe: DataFrame, metadata: dict, names: list[str]) -> dict:
+        """Run each validated candidate on its own timeframe; return a 'long'/'none'/NaN column per name."""
+        votes: dict = {}
+        for name in names:
+            try:
+                spec = importlib.util.spec_from_file_location(f"m5_candidate_{name}", CANDIDATE_DIR / f"{name}.py")
+                module = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(module)  # type: ignore[union-attr]
+                strat = getattr(module, name)(self.config)
+                strat.dp = self.dp
+                strat.wallets = self.wallets
+                tf = strat.timeframe
+                src = dataframe if tf == self.timeframe else self.dp.get_pair_dataframe(metadata["pair"], tf)
+                cand = strat.populate_indicators(src[["date", "open", "high", "low", "close", "volume"]].copy(), metadata)
+                cand = strat.populate_entry_trend(cand, metadata)
+                cand["vote"] = np.where(cand.get("enter_long", 0) == 1, LONG, "none")
+                if tf == self.timeframe:
+                    votes[name] = cand["vote"].values
+                else:
+                    merged = merge_informative_pair(dataframe[["date"]].copy(), cand[["date", "vote"]],
+                                                    self.timeframe, tf, ffill=False)
+                    votes[name] = merged[f"vote_{tf}"].values  # only the closing candle carries a vote
+            except Exception as exc:
+                logger.warning("ScalpConsensus: candidate %s unavailable (%s); treated as missing data", name, exc)
+        return votes
+
     def populate_indicators(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
-        return dataframe
+        return self._regime_columns(dataframe, metadata.get("pair", ""))
 
     def populate_entry_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:
-        # Fail closed: no entries until M3-M6 validation is complete.
         dataframe["enter_long"] = 0
         dataframe["enter_tag"] = None
+        candidates = load_candidates(self._registry())
+        if len(candidates) < 2 or "regime" not in dataframe:
+            # NO TRADE: insufficient validated strategies (TAD section 6).
+            return dataframe
+        votes = self._candidate_votes(dataframe, metadata, [c.name for c in candidates])
+        enter = np.zeros(len(dataframe), dtype=int)
+        tags = [None] * len(dataframe)
+        regimes = dataframe["regime"].tolist()
+        for i in range(len(dataframe)):
+            row_votes = {n: col[i] for n, col in votes.items()}
+            d = decide(regimes[i], row_votes, candidates, can_short=self.can_short)
+            if d.enter and d.direction == LONG:
+                enter[i], tags[i] = 1, d.entry_tag
+        dataframe["enter_long"] = enter
+        dataframe["enter_tag"] = tags
         return dataframe
 
     def populate_exit_trend(self, dataframe: DataFrame, metadata: dict) -> DataFrame:

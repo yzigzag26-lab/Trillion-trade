@@ -1,6 +1,6 @@
 # Trillion-trade — Milestones
 
-This is the execution checklist for the first 72-hour MVP. Do not mark a milestone complete merely because code exists; its verification evidence must also exist. Owner-confirmed status: M1 and M2 complete; M3 complete; M4 is now in progress. M5 has not started.
+This is the execution checklist for the first 72-hour MVP. Do not mark a milestone complete merely because code exists; its verification evidence must also exist. Owner-confirmed status: M1 and M2 complete; M3 complete; M4 complete (0 of 5 candidates retained); M5 complete (fail-closed, NO TRADE until candidates validate).
 
 ## Day 1 — Foundation and strategy research
 
@@ -40,6 +40,8 @@ This is the execution checklist for the first 72-hour MVP. Do not mark a milesto
 **Tasks:** Implement 15m EMA50/EMA200 and ADX states; apply regime-specific strategy eligibility; require at least 2 eligible votes on the same candle close.
 
 **Exit gate:** Unit tests cover trend, range, transition zone, conflicting votes, missing data and insufficient eligible strategies. All non-consensus cases produce no entry.
+
+**Status 10 Dec 2026:** complete. 37/37 tests pass. System stays NO TRADE because M4 retained 0 candidates. 1h confirmation rule still unspecified. See [report](reports/2026-12-10-M5-report.md).
 
 ### M6. Paper risk controls and integrated backtest
 **Tasks:** Implement stop-based sizing targeting 1% virtual equity risk including fees; cap at 3 open positions; enforce 3% daily loss stop; test cooldown/protection behavior; backtest ScalpConsensus on 180 days and report holdout separately.
