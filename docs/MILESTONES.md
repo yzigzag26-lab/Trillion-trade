@@ -2,6 +2,8 @@
 
 This is the execution checklist for the first 72-hour MVP. Do not mark a milestone complete merely because code exists; its verification evidence must also exist. Owner-confirmed status: M1 and M2 complete; M3 complete; M4 complete (0 of 5 candidates retained); M5 complete (fail-closed, NO TRADE until candidates validate).
 
+**Direction change 10 Dec 2026 (owner decision):** the full M6–M9 build is parked. The project now follows the lighter **signal-only scanner track (S1–S4)** below. The scanner only sends alerts; the owner decides every trade. M1–M5 work is kept and reused (data checks, regime detector).
+
 ## Day 1 — Foundation and strategy research
 
 ### M1. Freqtrade environment, Binance connectivity and safe configuration
@@ -34,7 +36,7 @@ This is the execution checklist for the first 72-hour MVP. Do not mark a milesto
 
 **Exit gate:** Candidate passes only if lookahead is clean, holdout net profit > 0, holdout profit factor > 1.1 and holdout max drawdown < 15%. Fewer than 30 holdout trades is labelled low confidence, not an automatic failure. Zero survivors means no-signal research mode; never weaken gates.
 
-**Status 10 Dec 2026:** IN PROGRESS — M4 scripts, bounded stoploss search space, test and report scaffold added on branch `m4-validation`. No M4 analysis has been run and the holdout remains untouched. See [M4 report](reports/2026-12-10-M4-report.md).
+**Status 10 Dec 2026:** complete. 0 of 5 candidates retained (all failed holdout after a research-window bull run and holdout drop). Holdout is now spent. See [M4 report](reports/2026-12-10-M4-report.md).
 
 ### M5. Regime detector and ScalpConsensus
 **Tasks:** Implement 15m EMA50/EMA200 and ADX states; apply regime-specific strategy eligibility; require at least 2 eligible votes on the same candle close.
@@ -42,6 +44,34 @@ This is the execution checklist for the first 72-hour MVP. Do not mark a milesto
 **Exit gate:** Unit tests cover trend, range, transition zone, conflicting votes, missing data and insufficient eligible strategies. All non-consensus cases produce no entry.
 
 **Status 10 Dec 2026:** complete. 37/37 tests pass. System stays NO TRADE because M4 retained 0 candidates. 1h confirmation rule still unspecified. See [report](reports/2026-12-10-M5-report.md).
+
+## Signal-only scanner track (active from 10 Dec 2026)
+
+### S1. Build the scanner
+**Tasks:** Public live candles; 15m regime check (M5 code); two long-only setups (uptrend pullback, range bounce); score 0–3; Telegram/console alert with entry, stop, target and 1% risk sizing; SQLite journal that marks each signal win/loss/expired after 0.2% fees; `--replay` sanity check.
+
+**Exit gate:** Tests pass; one live scan runs cleanly; first replay result recorded honestly.
+
+**Status 10 Dec 2026:** built in PR #13 (awaiting owner merge). 45/45 tests pass. 30-day replay negative after fees for both setups. See [scanner doc](SCANNER.md).
+
+### S2. Paper journal (2–4 weeks)
+**Tasks:** Run the scanner continuously (VPS or PC) with Telegram on; no rule changes; no real money.
+
+**Exit gate:** At least 30 closed live signals per setup, or 4 weeks, whichever comes first.
+
+### S3. Review and adjust
+**Tasks:** Read `--report`; switch off any setup still losing after 30+ signals; change a rule only for a written reason, then judge it on new live signals only.
+
+**Exit gate:** A written review with per-setup win rate and average result after fees.
+
+### S4. Optional small manual trades
+**Tasks:** Only if a setup is positive after fees on live paper signals. Owner places trades by hand, smallest size, 1% risk rule.
+
+**Exit gate:** Owner's decision. No automated order placement is part of this track.
+
+## Parked (from 10 Dec 2026)
+
+M6–M9 below are parked, not cancelled. They can return if validated strategies exist later.
 
 ### M6. Paper risk controls and integrated backtest
 **Tasks:** Implement stop-based sizing targeting 1% virtual equity risk including fees; cap at 3 open positions; enforce 3% daily loss stop; test cooldown/protection behavior; backtest ScalpConsensus on 180 days and report holdout separately.
@@ -67,7 +97,7 @@ This is the execution checklist for the first 72-hour MVP. Do not mark a milesto
 
 ## Overall MVP completion
 
-The 72-hour MVP is complete when M1–M7 and M9 pass. M8 is optional. If validation does not produce enough eligible strategies, report the limitation honestly and keep the system in no-signal/research mode rather than weakening the gates.
+_Original plan, now parked:_ the 72-hour MVP is complete when M1–M7 and M9 pass. M8 is optional. If validation does not produce enough eligible strategies, report the limitation honestly and keep the system in no-signal/research mode rather than weakening the gates.
 
 ## v2 milestones (not part of the 72-hour deadline)
 
