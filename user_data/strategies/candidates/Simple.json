@@ -1,0 +1,25 @@
+{
+  "strategy_name": "Simple",
+  "params": {
+    "trailing": {
+      "trailing_stop": false,
+      "trailing_stop_positive": null,
+      "trailing_stop_positive_offset": 0.0,
+      "trailing_only_offset_is_reached": false
+    },
+    "max_open_trades": {
+      "max_open_trades": 3
+    },
+    "roi": {
+      "0": 0.105,
+      "37": 0.084,
+      "65": 0.018,
+      "170": 0
+    },
+    "stoploss": {
+      "stoploss": -0.076
+    }
+  },
+  "ft_stratparam_v": 1,
+  "export_time": "2026-12-10 13:38:15.348270+00:00"
+}

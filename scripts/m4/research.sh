@@ -10,13 +10,6 @@ for strategy in "${M4_CANDIDATES[@]}"; do
 done
 for strategy in "${M4_CANDIDATES[@]}"; do
   echo "== Tuned research backtest: $strategy =="
-  ft backtesting \
-    --config "$M4_CONFIG" \
-    --strategy-path "$M4_STRATEGY_PATH" \
-    --strategy "$strategy" \
-    --timerange "$M4_RESEARCH_TIMERANGE" \
-    --data-format-ohlcv feather \
-    --export trades \
-    --export-filename "$M4_OUT/research/$strategy.json" \
+  ft_backtest "$strategy" "$M4_RESEARCH_TIMERANGE" "$M4_OUT/research/$strategy" "$M4_OUT/research/$strategy.json" \
     2>&1 | tee "$M4_OUT/research/$strategy.log"
 done

@@ -7,7 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LOG_DIR = ROOT / "user_data/m4/recursive"
 SUMMARY = LOG_DIR / "summary.json"
-PATTERN = re.compile(r"^\s*\|\s*([^|]+?)\s*\|(.+)$")
+PATTERN = re.compile(r"^\s*[|│]\s*([^|│]+?)\s*[|│](.+)$")
+TOLERANCE_PCT = 0.01  # variance at or below 0.01% is treated as converged
 
 def main():
     summary = {}
@@ -21,21 +22,29 @@ def main():
             indicator = match.group(1).strip()
             if indicator.lower() in {"indicators", "indicator", "----", ""}:
                 continue
-            cells = [part.strip().lower() for part in match.group(2).split("|")]
+            cells = [part.strip().lower() for part in re.split(r"[|│]", match.group(2))]
             changed = []
             for cell in cells:
-                if cell in {"", "-", "0%", "0.000%", "0.0000%"}:
+                if cell in {"", "-"}:
                     continue
                 if cell in {"nan%", "nan", "inf%", "-inf%"}:
                     changed.append(cell)
                     continue
                 number = re.fullmatch(r"[-+]?\d+(?:\.\d+)?%", cell)
-                if number and abs(float(cell[:-1])) > 0:
+                if number and abs(float(cell[:-1])) > TOLERANCE_PCT:
                     changed.append(cell)
             if changed:
                 flags.append({"indicator": indicator, "varying_values": changed})
+        text = path.read_text(encoding="utf-8", errors="replace")
+        errored = " - ERROR - " in text or "Configuration error" in text
+        has_table = any(PATTERN.match(l) for l in text.splitlines())
+        no_variance_msg = "No variance on indicator(s) found due to recursive formula" in text
+        if errored or not (has_table or no_variance_msg):
+            status = "analysis_failed"
+        else:
+            status = "variance_flagged" if flags else "no_nonzero_variance_parsed"
         summary[name] = {
-            "status": "variance_flagged" if flags else "no_nonzero_variance_parsed",
+            "status": status,
             "flags": flags,
             "log": path.name,
         }

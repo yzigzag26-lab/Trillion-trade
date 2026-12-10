@@ -1,0 +1,33 @@
+{
+  "strategy_name": "HourBasedStrategy",
+  "params": {
+    "trailing": {
+      "trailing_stop": false,
+      "trailing_stop_positive": null,
+      "trailing_stop_positive_offset": 0.0,
+      "trailing_only_offset_is_reached": false
+    },
+    "max_open_trades": {
+      "max_open_trades": 3
+    },
+    "buy": {
+      "buy_hour_max": 24,
+      "buy_hour_min": 4
+    },
+    "sell": {
+      "sell_hour_max": 21,
+      "sell_hour_min": 22
+    },
+    "roi": {
+      "0": 0.476,
+      "131": 0.104,
+      "538": 0.045,
+      "1925": 0
+    },
+    "stoploss": {
+      "stoploss": -0.07
+    }
+  },
+  "ft_stratparam_v": 1,
+  "export_time": "2026-12-10 13:41:59.955201+00:00"
+}

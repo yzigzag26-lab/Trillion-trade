@@ -11,3 +11,9 @@ user_data/backtest_results/
 user_data/tradesv3.sqlite
 user_data/tradesv3.sqlite-shm
 user_data/tradesv3.sqlite-wal
+# M4 heavy artefacts (reproducible locally; logs, CSVs and summaries are committed)
+user_data/m4/*/*/
+user_data/m4/research/*.json
+user_data/m4/holdout/*.json
+user_data/hyperopt_results/
+user_data/hyperopt.lock

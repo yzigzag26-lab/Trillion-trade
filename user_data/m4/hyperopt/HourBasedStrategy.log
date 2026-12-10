@@ -1,0 +1,148 @@
+2026-12-10 13:38:22,202 - freqtrade - INFO - freqtrade 2026.9
+2026-12-10 13:38:22,888 - numexpr.utils - INFO - NumExpr defaulting to 2 threads.
+2026-12-10 13:38:25,073 - freqtrade.configuration.load_config - INFO - Using config: user_data/config.m4.json ...
+2026-12-10 13:38:25,076 - freqtrade.loggers - INFO - Enabling colorized output.
+2026-12-10 13:38:25,076 - freqtrade.loggers - INFO - Logfile configured
+2026-12-10 13:38:25,076 - freqtrade.loggers - INFO - Verbosity set to 0
+2026-12-10 13:38:25,077 - freqtrade.configuration.configuration - INFO - Using additional Strategy lookup path: user_data/strategies/candidates
+2026-12-10 13:38:25,077 - freqtrade.configuration.configuration - INFO - Using max_open_trades: 3 ...
+2026-12-10 13:38:25,077 - freqtrade.configuration.configuration - INFO - Parameter --timerange detected: 20260612-20261010 ...
+2026-12-10 13:38:25,078 - freqtrade.configuration.configuration - INFO - Using user-data directory: user_data ...
+2026-12-10 13:38:25,079 - freqtrade.configuration.configuration - INFO - Using data directory: user_data/data/binance ...
+2026-12-10 13:38:25,080 - freqtrade.configuration.configuration - INFO - Parameter --epochs detected ... Will run Hyperopt with for 300 epochs ...
+2026-12-10 13:38:25,080 - freqtrade.configuration.configuration - INFO - Parameter -s/--spaces detected: ['roi', 'stoploss']
+2026-12-10 13:38:25,080 - freqtrade.configuration.configuration - INFO - Parameter -j/--job-workers detected: 2
+2026-12-10 13:38:25,080 - freqtrade.configuration.configuration - INFO - Parameter --random-state detected: 20261210
+2026-12-10 13:38:25,080 - freqtrade.configuration.configuration - INFO - Parameter --min-trades detected: 1
+2026-12-10 13:38:25,081 - freqtrade.configuration.configuration - INFO - Using Hyperopt loss class name: ProfitDrawDownHyperOptLoss
+2026-12-10 13:38:25,081 - freqtrade.configuration.configuration - INFO - Using "feather" to store OHLCV data.
+2026-12-10 13:38:25,081 - freqtrade.configuration.configuration - INFO - Filter trades by timerange: 20260612-20261010
+2026-12-10 13:38:25,082 - freqtrade.exchange.check_exchange - INFO - Checking exchange...
+2026-12-10 13:38:25,090 - freqtrade.exchange.check_exchange - INFO - Exchange "binance" is officially supported by the Freqtrade development team.
+2026-12-10 13:38:25,091 - freqtrade.configuration.configuration - INFO - Using pairlist from configuration.
+2026-12-10 13:38:25,091 - freqtrade.configuration.config_validation - INFO - Validating configuration ...
+2026-12-10 13:38:25,093 - freqtrade.commands.optimize_commands - INFO - Starting freqtrade in Hyperopt mode
+2026-12-10 13:38:25,097 - freqtrade.optimize.hyperopt.hyperopt - INFO - Removing `user_data/hyperopt_results/hyperopt_tickerdata.pkl`.
+2026-12-10 13:38:25,103 - freqtrade.exchange.exchange - INFO - Instance is running with dry_run enabled
+2026-12-10 13:38:25,103 - freqtrade.exchange.exchange - INFO - Using CCXT 4.5.97
+2026-12-10 13:38:25,103 - freqtrade.exchange.exchange - INFO - Applying additional ccxt config: {'urls': {'api': {'public': 'https://data-api.binance.vision/api/v3'}}, 'options': {'fetchMarkets': 
+{'types': ['spot']}}}
+2026-12-10 13:38:25,107 - freqtrade.exchange.exchange - INFO - Applying additional ccxt config: {'urls': {'api': {'public': 'https://data-api.binance.vision/api/v3'}}, 'options': {'fetchMarkets': 
+{'types': ['spot']}}}
+2026-12-10 13:38:25,111 - freqtrade.exchange.exchange - INFO - Using Exchange "Binance"
+2026-12-10 13:38:26,502 - freqtrade.resolvers.exchange_resolver - INFO - Using resolved exchange class 'Binance' ...
+2026-12-10 13:38:26,505 - freqtrade.resolvers.iresolver - INFO - Using resolved strategy HourBasedStrategy from '/workspace/work/tt/user_data/strategies/candidates/HourBasedStrategy.py'...
+2026-12-10 13:38:26,506 - freqtrade.strategy.hyper - INFO - Found no parameter file.
+2026-12-10 13:38:26,506 - freqtrade.resolvers.strategy_resolver - INFO - Override strategy 'stake_currency' with value from the configuration: USDT.
+2026-12-10 13:38:26,507 - freqtrade.resolvers.strategy_resolver - INFO - Override strategy 'stake_amount' with value from the configuration: 100.
+2026-12-10 13:38:26,507 - freqtrade.resolvers.strategy_resolver - INFO - Override strategy 'max_open_trades' with value from the configuration: 3.
+2026-12-10 13:38:26,507 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using minimal_roi: {'0': 0.528, '169': 0.113, '528': 0.089, '1837': 0}
+2026-12-10 13:38:26,507 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using timeframe: 1h
+2026-12-10 13:38:26,508 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using stoploss: -0.1
+2026-12-10 13:38:26,508 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using trailing_stop: False
+2026-12-10 13:38:26,508 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using trailing_stop_positive_offset: 0.0
+2026-12-10 13:38:26,508 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using trailing_only_offset_is_reached: False
+2026-12-10 13:38:26,508 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using use_custom_stoploss: False
+2026-12-10 13:38:26,508 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using process_only_new_candles: True
+2026-12-10 13:38:26,508 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using order_types: {'entry': 'limit', 'exit': 'limit', 'stoploss': 'limit', 'stoploss_on_exchange': False, 
+'stoploss_on_exchange_interval': 60}
+2026-12-10 13:38:26,509 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using order_time_in_force: {'entry': 'GTC', 'exit': 'GTC'}
+2026-12-10 13:38:26,509 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using stake_currency: USDT
+2026-12-10 13:38:26,509 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using stake_amount: 100
+2026-12-10 13:38:26,509 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using startup_candle_count: 30
+2026-12-10 13:38:26,509 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using use_exit_signal: True
+2026-12-10 13:38:26,509 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using exit_profit_only: False
+2026-12-10 13:38:26,510 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using ignore_roi_if_entry_signal: False
+2026-12-10 13:38:26,510 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using exit_profit_offset: 0.0
+2026-12-10 13:38:26,510 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using disable_dataframe_checks: False
+2026-12-10 13:38:26,510 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using ignore_buying_expired_candle_after: 0
+2026-12-10 13:38:26,510 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using position_adjustment_enable: False
+2026-12-10 13:38:26,510 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using max_entry_position_adjustment: -1
+2026-12-10 13:38:26,510 - freqtrade.resolvers.strategy_resolver - INFO - Strategy using max_open_trades: 3
+2026-12-10 13:38:26,511 - freqtrade.configuration.config_validation - INFO - Validating configuration ...
+2026-12-10 13:38:26,518 - freqtrade.resolvers.iresolver - INFO - Using resolved pairlist StaticPairList from 
+'/workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/plugins/pairlist/StaticPairList.py'...
+2026-12-10 13:38:26,524 - freqtrade.optimize.backtesting - INFO - Using fee 0.1000% from config.
+2026-12-10 13:38:26,525 - freqtrade.strategy.hyper - INFO - Strategy Parameter: buy_hour_max = 24
+2026-12-10 13:38:26,526 - freqtrade.strategy.hyper - INFO - Strategy Parameter: buy_hour_min = 4
+2026-12-10 13:38:26,526 - freqtrade.strategy.hyper - INFO - Strategy Parameter: sell_hour_max = 21
+2026-12-10 13:38:26,526 - freqtrade.strategy.hyper - INFO - Strategy Parameter: sell_hour_min = 22
+2026-12-10 13:38:26,530 - freqtrade.resolvers.iresolver - INFO - Using resolved hyperoptloss ProfitDrawDownHyperOptLoss from 
+'/workspace/work/ftenv/lib/python3.12/site-packages/freqtrade/optimize/hyperopt_loss/hyperopt_loss_profit_drawdown.py'...
+2026-12-10 13:38:26,743 - freqtrade.optimize.hyperopt.hyperopt_optimizer - INFO - manager queue <class 'multiprocessing.managers.AutoProxy[Queue]'>
+2026-12-10 13:38:26,743 - freqtrade.optimize.hyperopt.hyperopt - INFO - Using optimizer random state: 20261210
+2026-12-10 13:38:26,744 - freqtrade.optimize.hyperopt.hyperopt_interface - INFO - Min roi table: {0: 0.069, 120: 0.046, 240: 0.023, 360: 0}
+2026-12-10 13:38:26,744 - freqtrade.optimize.hyperopt.hyperopt_interface - INFO - Max roi table: {0: 0.711, 480: 0.252, 1200: 0.092, 2640: 0}
+2026-12-10 13:38:26,779 - freqtrade.data.history.datahandlers.idatahandler - WARNING - BTC/USDT, spot, 1h, data starts at 2026-06-12 00:00:00
+2026-12-10 13:38:26,797 - freqtrade.data.history.datahandlers.idatahandler - WARNING - ETH/USDT, spot, 1h, data starts at 2026-06-12 00:00:00
+2026-12-10 13:38:26,813 - freqtrade.data.history.datahandlers.idatahandler - WARNING - SOL/USDT, spot, 1h, data starts at 2026-06-12 00:00:00
+2026-12-10 13:38:26,827 - freqtrade.data.history.datahandlers.idatahandler - WARNING - BNB/USDT, spot, 1h, data starts at 2026-06-12 00:00:00
+2026-12-10 13:38:26,841 - freqtrade.data.history.datahandlers.idatahandler - WARNING - XRP/USDT, spot, 1h, data starts at 2026-06-12 00:00:00
+2026-12-10 13:38:26,851 - freqtrade.optimize.backtesting - INFO - Loading data from 2026-06-12 00:00:00 up to 2026-10-10 00:00:00 (120 days).
+2026-12-10 13:38:26,851 - freqtrade.configuration.timerange - WARNING - Moving start-date by 30 candles to account for startup time.
+2026-12-10 13:38:26,975 - freqtrade.optimize.hyperopt.hyperopt_optimizer - INFO - Dataload complete. Calculating indicators
+2026-12-10 13:38:26,983 - freqtrade.optimize.hyperopt.hyperopt_optimizer - INFO - Hyperopting with data from 2026-06-13 06:00:00 up to 2026-10-10 00:00:00 (118 days)..
+2026-12-10 13:38:27,251 - freqtrade.optimize.hyperopt.hyperopt - INFO - Found 2 CPU cores. Let's make them scream!
+2026-12-10 13:38:27,252 - freqtrade.optimize.hyperopt.hyperopt - INFO - Number of parallel jobs set as: 2
+2026-12-10 13:38:27,253 - freqtrade.optimize.hyperopt.hyperopt_optimizer - INFO - Using optuna sampler NSGAIIISampler.
+[I 2026-12-10 13:38:27,253] A new study created in memory with name: no-name-36538321-ff1f-4ea3-9515-89d7a19498cc
+2026-12-10 13:38:27,256 - freqtrade.optimize.hyperopt.hyperopt - INFO - Effective number of parallel workers used: 2
+                                                                                            Hyperopt results                                                                                            
+                         ┏━━━━━━━━┳━━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━┓                         
+                         ┃ Best   ┃   Epoch ┃ Trades ┃  Win  Draw  Loss  Win% ┃ Avg profit ┃                  Profit ┃     Avg duration ┃  Objective ┃    Max Drawdown (Acct) ┃                         
+                         ┡━━━━━━━━╇━━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━┩                         
+                         │ * Best │   1/300 │    386 │  211     0   175  54.7 │     -0.08% │ -28.929 USDT   (-2.89%) │         21:41:00 │   27.08743 │ 70.134 USDT    (6.88%) │                         
+                         │ * Best │   2/300 │    300 │  181     0   119  60.3 │      0.01% │   3.860 USDT    (0.39%) │   1 day, 3:31:00 │   -3.64320 │ 61.655 USDT    (6.06%) │                         
+                         │ * Best │   4/300 │    175 │  118     0    57  67.4 │      0.36% │  63.582 USDT    (6.36%) │  2 days, 0:26:00 │  -60.59446 │ 51.857 USDT    (5.08%) │                         
+                         │ * Best │   7/300 │    149 │   92     0    57  61.7 │      0.51% │  76.314 USDT    (7.63%) │  2 days, 9:02:00 │  -73.20698 │ 44.653 USDT    (4.40%) │                         
+                         │ * Best │  10/300 │    143 │   90     0    53  62.9 │      0.63% │  89.551 USDT    (8.96%) │ 2 days, 11:23:00 │  -87.42403 │ 28.716 USDT    (2.57%) │                         
+                         │ * Best │  25/300 │    136 │   92     0    44  67.6 │      0.73% │  99.026 USDT    (9.90%) │ 2 days, 14:21:00 │  -95.44873 │ 39.692 USDT    (3.91%) │                         
+                         │ Best   │  43/300 │    169 │  113     0    56  66.9 │      0.61% │ 103.341 USDT   (10.33%) │  2 days, 2:16:00 │ -100.25563 │ 32.791 USDT    (3.23%) │                         
+                         │ Best   │  75/300 │    148 │   93     0    55  62.8 │      0.73% │ 107.496 USDT   (10.75%) │  2 days, 9:26:00 │ -104.62730 │ 29.285 USDT    (2.89%) │                         
+                         │ Best   │ 165/300 │    137 │   91     0    46  66.4 │      0.82% │ 112.266 USDT   (11.23%) │ 2 days, 13:55:00 │ -109.94928 │ 25.375 USDT    (2.23%) │                         
+                         │ Best   │ 167/300 │    128 │   80     0    48  62.5 │      0.92% │ 118.052 USDT   (11.81%) │ 2 days, 18:28:00 │ -113.95494 │ 38.128 USDT    (3.75%) │                         
+                         │ Best   │ 197/300 │    147 │   95     0    52  64.6 │      0.91% │ 133.860 USDT   (13.39%) │  2 days, 9:44:00 │ -129.48401 │ 35.906 USDT    (3.53%) │                         
+                         └────────┴─────────┴────────┴────────────────────────┴────────────┴─────────────────────────┴──────────────────┴────────────┴────────────────────────┘                         
+Epochs ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 300/300 100% • 0:03:32 • 0:00:00
+2026-12-10 13:41:59,917 - freqtrade.optimize.hyperopt.hyperopt - INFO - 300 epochs saved to 'user_data/hyperopt_results/strategy_HourBasedStrategy_2026-12-10_13-38-25.fthypt'.
+/workspace/work/tt/user_data/strategies/candidates/AdxSmas.py:5: FutureWarning: 'freqtrade.vendor.qtpylib.indicators' is deprecated and will be removed in a future release. Import from technical instead - either the module (`from technical import qtpylib`) or a single function (`from technical.qtpylib import crossed_above`).
+  import freqtrade.vendor.qtpylib.indicators as qtpylib
+2026-12-10 13:41:59,955 - freqtrade.optimize.hyperopt_tools - INFO - Dumping parameters to /workspace/work/tt/user_data/strategies/candidates/HourBasedStrategy.json
+
+Best result:
+
+   197/300:    147 trades. 95/0/52 Wins/Draws/Losses. Avg profit   0.91%. Median profit   0.00%. Total profit 133.85975325 USDT (  13.39%). Avg duration 2 days, 9:44:00 min. Objective: -129.48401
+
+
+    # Buy parameters:
+    buy_params = {
+        "buy_hour_max": 24,  # value loaded from strategy
+        "buy_hour_min": 4,  # value loaded from strategy
+    }
+
+    # Sell parameters:
+    sell_params = {
+        "sell_hour_max": 21,  # value loaded from strategy
+        "sell_hour_min": 22,  # value loaded from strategy
+    }
+
+    # ROI parameters:
+    minimal_roi = {
+        "0": 0.476,
+        "131": 0.104,
+        "538": 0.045,
+        "1925": 0
+    }
+
+    # Stoploss parameters:
+    stoploss = -0.07
+
+    # Trailing stop parameters:
+    trailing_stop = False  # value loaded from strategy
+    trailing_stop_positive = None  # value loaded from strategy
+    trailing_stop_positive_offset = 0.0  # value loaded from strategy
+    trailing_only_offset_is_reached = False  # value loaded from strategy
+    
+
+    # max_open_trades parameters:
+    max_open_trades = 3  # value loaded from strategy

@@ -1,7 +1,6 @@
 
 # --- Do not remove these libs ---
 from freqtrade.strategy import IStrategy, merge_informative_pair
-from freqtrade.optimize.space import SKDecimal
 from typing import Dict, List
 from functools import reduce
 from pandas import DataFrame
@@ -39,6 +38,9 @@ class InformativeSample(IStrategy):
     # Optimal timeframe for the strategy
     timeframe = '5m'
 
+
+    # M4: warm-up candles so indicators converge before signals (required by recursive-analysis)
+    startup_candle_count: int = 300
     # trailing stoploss
     trailing_stop = False
     trailing_stop_positive = 0.02
@@ -138,4 +140,6 @@ class InformativeSample(IStrategy):
 
         @staticmethod
         def stoploss_space():
+            from freqtrade.optimize.space import SKDecimal  # hyperopt-only dependency
+
             return [SKDecimal(-0.08, -0.02, decimals=3, name="stoploss")]

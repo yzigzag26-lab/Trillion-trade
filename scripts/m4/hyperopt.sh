@@ -18,7 +18,7 @@ for strategy in "${M4_CANDIDATES[@]}"; do
     --hyperopt-loss ProfitDrawDownHyperOptLoss \
     --epochs 300 \
     --random-state 20261210 \
-    --job-workers 1 \
+    --job-workers "$M4_JOBS" \
     2>&1 | tee "$M4_OUT/hyperopt/$strategy.log"
   test -s "$M4_STRATEGY_PATH/$strategy.json" || {
     echo "Expected hyperopt parameter export missing: $M4_STRATEGY_PATH/$strategy.json" >&2

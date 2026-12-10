@@ -26,6 +26,10 @@ for strategy in "${M4_CANDIDATES[@]}"; do
   }
 done
 test -s "$M4_OUT/recursive/summary.json" || { echo "Missing recursive variance summary; holdout remains untouched." >&2; exit 3; }
+if grep -q '"analysis_failed"' "$M4_OUT/recursive/summary.json"; then
+  echo "Recursive analysis failed for at least one candidate; fix it before touching the holdout." >&2
+  exit 3
+fi
 for strategy in "${M4_CANDIDATES[@]}"; do
   started="$M4_OUT/holdout/$strategy.started"
   completed="$M4_OUT/holdout/$strategy.complete"
@@ -41,14 +45,7 @@ for strategy in "${M4_CANDIDATES[@]}"; do
   # Lock before invoking Freqtrade: interrupted runs are never silently repeated.
   printf 'started_utc=%s\nstrategy=%s\ntimerange=%s\n' "$(date -u +%FT%TZ)" "$strategy" "$M4_HOLDOUT_TIMERANGE" > "$started"
   echo "== ONE-TIME holdout backtest: $strategy =="
-  ft backtesting \
-    --config "$M4_CONFIG" \
-    --strategy-path "$M4_STRATEGY_PATH" \
-    --strategy "$strategy" \
-    --timerange "$M4_HOLDOUT_TIMERANGE" \
-    --data-format-ohlcv feather \
-    --export trades \
-    --export-filename "$result" \
+  ft_backtest "$strategy" "$M4_HOLDOUT_TIMERANGE" "$M4_OUT/holdout/$strategy" "$result" \
     2>&1 | tee "$M4_OUT/holdout/$strategy.log"
   printf 'completed_utc=%s\n' "$(date -u +%FT%TZ)" > "$completed"
 done

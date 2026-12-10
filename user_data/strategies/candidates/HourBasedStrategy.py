@@ -8,7 +8,6 @@
 
 
 from freqtrade.strategy import IntParameter, IStrategy
-from freqtrade.optimize.space import SKDecimal
 from pandas import DataFrame
 
 # --------------------------------
@@ -77,6 +76,9 @@ class HourBasedStrategy(IStrategy):
     # Optimal timeframe
     timeframe = '1h'
 
+
+    # M4: warm-up candles so indicators converge before signals (required by recursive-analysis)
+    startup_candle_count: int = 30
     buy_hour_min = IntParameter(0, 24, default=1, space='buy')
     buy_hour_max = IntParameter(0, 24, default=0, space='buy')
 
@@ -110,4 +112,6 @@ class HourBasedStrategy(IStrategy):
 
         @staticmethod
         def stoploss_space():
+            from freqtrade.optimize.space import SKDecimal  # hyperopt-only dependency
+
             return [SKDecimal(-0.08, -0.02, decimals=3, name="stoploss")]
