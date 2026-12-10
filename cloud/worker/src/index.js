@@ -1,4 +1,5 @@
-// Cloudflare Worker: runs every 5 minutes on a Cron Trigger (free plan).
+// Cloudflare Worker: runs every minute on a Cron Trigger (free plan).
+// Data: Binance public feed (data-api.binance.vision), OKX public candles as fallback.
 // Signal only. It never connects to an exchange account and never places orders.
 //
 // Secrets (set with `npx wrangler secret put NAME`):
@@ -8,11 +9,43 @@
 import { parseKlines, add5m, add15m, check, resolve, pnlAfterFees, isAllowed, formatAlert, formatExit } from "./core.js";
 
 const BINANCE = "https://data-api.binance.vision/api/v3/klines";
+const OKX = "https://www.okx.com/api/v5/market/candles";
+const MS = { "5m": 300_000, "15m": 900_000 };
 
-async function klines(symbol, interval, limit) {
+async function binanceKlines(symbol, interval, limit) {
   const r = await fetch(`${BINANCE}?symbol=${symbol}&interval=${interval}&limit=${limit}`);
   if (!r.ok) throw new Error(`binance ${r.status}`);
   return r.json();
+}
+
+// OKX fallback. Returns rows in Binance kline shape [openTime, o, h, l, c, vol, closeTime].
+// OKX gives newest first, max 300 per call, so page back with `after`.
+export const okxSymbol = (s) => s.replace(/USDT$/, "-USDT");
+export async function okxKlines(symbol, interval, limit) {
+  const rows = [];
+  let after = "";
+  while (rows.length < limit) {
+    const n = Math.min(300, limit - rows.length);
+    const r = await fetch(`${OKX}?instId=${okxSymbol(symbol)}&bar=${interval}&limit=${n}${after ? `&after=${after}` : ""}`);
+    if (!r.ok) throw new Error(`okx ${r.status}`);
+    const j = await r.json();
+    if (j.code !== "0") throw new Error(`okx ${j.code} ${j.msg}`);
+    if (!j.data.length) break;
+    rows.push(...j.data);
+    after = j.data[j.data.length - 1][0];
+    if (j.data.length < n) break;
+  }
+  if (!rows.length) throw new Error("okx empty");
+  return rows.reverse().map((c) => [+c[0], c[1], c[2], c[3], c[4], c[5], +c[0] + MS[interval] - 1]);
+}
+
+// Binance first, OKX if Binance fails. `src` records which one answered.
+async function klines(symbol, interval, limit, src = {}) {
+  try { const k = await binanceKlines(symbol, interval, limit); src.binance = (src.binance || 0) + 1; return k; }
+  catch (e) {
+    console.log(`${symbol} ${interval} ${e.message}, trying OKX`);
+    const k = await okxKlines(symbol, interval, limit); src.okx = (src.okx || 0) + 1; return k;
+  }
 }
 
 function db(env) {
@@ -57,10 +90,14 @@ export async function scan(env, pairs = allPairs(env)) {
   const D = db(env), now = Date.now();
 
   // 1. data: all pairs in parallel (10 requests)
+  const src = {}, failed = [];
   const raw = await Promise.all(pairs.map(async (sym) => {
-    try { return [sym, await klines(sym, "5m", 300), await klines(sym, "15m", 600)]; }
-    catch (e) { console.log(`${sym} data error ${e.message}`); return [sym, null, null]; }
+    try { return [sym, await klines(sym, "5m", 300, src), await klines(sym, "15m", 600, src)]; }
+    catch (e) { console.log(`${sym} data error ${e.message}`); failed.push(sym); return [sym, null, null]; }
   }));
+  // Both feeds down: warn on Telegram, at most once an hour (first 5 minutes of each hour).
+  if (failed.length && new Date(now).getUTCMinutes() < 5)
+    await telegram(env, `DATA DOWN: Binance and OKX both failed for ${failed.join(", ")}. No signals until data is back.`);
   const [state, allOpen] = await Promise.all([D.state(), D.open()]);
   const openRows = allOpen.filter((s) => pairs.includes(s.symbol));
 
@@ -93,7 +130,7 @@ export async function scan(env, pairs = allPairs(env)) {
     if (ins && ins.length && ok) { out.push(formatAlert(s, balance)); sent++; }
   }
   for (const m of out) await telegram(env, m);
-  return { sent, closed: closedAny, pairs: Object.keys(c5).length };
+  return { sent, closed: closedAny, pairs: Object.keys(c5).length, src };
 }
 
 export default {
@@ -102,16 +139,14 @@ export default {
     if (!pairs.length) return;
     ctx.waitUntil(scan(env, pairs).catch((e) => console.log(`scan failed: ${e.message}`)));
   },
-  // GET /health -> checks Binance is reachable from Cloudflare (no secrets needed)
+  // GET /health -> checks Binance and OKX from Cloudflare (no secrets needed)
   async fetch(req, env) {
     const url = new URL(req.url);
     if (url.pathname === "/health") {
-      try {
-        const r = await klines("BTCUSDT", "5m", 2);
-        return Response.json({ ok: true, binance: "reachable", last_close: r[r.length - 1][4] });
-      } catch (e) {
-        return Response.json({ ok: false, binance: e.message }, { status: 502 });
-      }
+      const probe = async (f) => { try { const r = await f("BTCUSDT", "5m", 2); return { ok: true, last_close: r[r.length - 1][4] }; } catch (e) { return { ok: false, error: e.message }; } };
+      const [binance, okx] = await Promise.all([probe(binanceKlines), probe(okxKlines)]);
+      const ok = binance.ok || okx.ok;
+      return Response.json({ ok, using: binance.ok ? "binance" : okx.ok ? "okx" : "none", binance, okx }, { status: ok ? 200 : 502 });
     }
     return new Response("Signal scanner. Signal only, no orders.", { status: 200 });
   },

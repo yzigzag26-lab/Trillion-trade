@@ -25,7 +25,7 @@ npx wrangler deploy
 ```
 
 Then open `https://signal-scanner.<your-subdomain>.workers.dev/health`.
-`"binance": "reachable"` means Cloudflare can read prices. If it shows an error, tell Hark.
+`"ok": true` means Cloudflare can read prices. `"using"` says which feed answered: Binance's public feed (data-api.binance.vision) first, OKX public candles as fallback. If both fail, the bot sends a "DATA DOWN" Telegram message at most once an hour.
 
 Change `BALANCE` in `wrangler.toml` to what you trade with (default 3 USDT) and run `npx wrangler deploy` again.
 
