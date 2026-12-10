@@ -12,11 +12,20 @@ for strategy in "${M4_CANDIDATES[@]}"; do
     echo "Missing tuned research backtest for $strategy; holdout remains untouched." >&2
     exit 3
   }
+  test -s "$M4_OUT/recursive/$strategy.log" || {
+    echo "Missing recursive-analysis output for $strategy; holdout remains untouched." >&2
+    exit 3
+  }
+  test -s "$M4_OUT/hyperopt/$strategy.log" || {
+    echo "Missing hyperopt output for $strategy; holdout remains untouched." >&2
+    exit 3
+  }
   test -s "$M4_OUT/lookahead/$strategy.csv" || {
     echo "Missing lookahead output for $strategy; holdout remains untouched." >&2
     exit 3
   }
 done
+test -s "$M4_OUT/recursive/summary.json" || { echo "Missing recursive variance summary; holdout remains untouched." >&2; exit 3; }
 for strategy in "${M4_CANDIDATES[@]}"; do
   started="$M4_OUT/holdout/$strategy.started"
   completed="$M4_OUT/holdout/$strategy.complete"
