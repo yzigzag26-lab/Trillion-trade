@@ -151,12 +151,45 @@ export async function headlines(symbol, now = Date.now()) {
   return pick.slice(0, 4).map((x) => `${Math.round((now - x.at) / 60000)}m ago: ${x.title}`);
 }
 
+// ---- live market context (whole market, at alert time; cached 5 min) ----
+const MAJORS = ["BTC", "ETH", "BNB", "XRP", "SOL", "DOGE", "ADA", "TRX", "LINK", "AVAX"];
+let mktCache = { at: 0, v: null };
+const getJson = async (u, ms = 4000) => { const r = await withTimeout(fetch(u, { headers: { "user-agent": "signal-scanner" } }), ms); if (!r.ok) throw new Error(`${r.status}`); return r.json(); };
+export async function marketContext(symbol, now = Date.now()) {
+  const out = {};
+  try {
+    if (now - mktCache.at > 5 * 60_000 || !mktCache.v) {
+      const t = await Promise.all(MAJORS.map((c) => getJson(`https://api.mexc.com/api/v3/ticker/24hr?symbol=${c}USDT`).catch(() => null)));
+      const ch = Object.fromEntries(t.filter(Boolean).map((x) => [x.symbol.replace(/USDT$/, ""), +x.priceChangePercent * 100]));
+      const v = {};
+      const vals = Object.values(ch);
+      if (vals.length >= 5) {
+        v.top_coins_red_24h = `${vals.filter((x) => x < 0).length} of ${vals.length}`;
+        v.top_coins_avg_change_24h_pct = +(vals.reduce((a, b) => a + b, 0) / vals.length).toFixed(2);
+        if (ch.BTC !== undefined) v.btc_change_24h_pct = +ch.BTC.toFixed(2);
+      }
+      try {
+        const g = (await getJson("https://api.coingecko.com/api/v3/global", 3000)).data;
+        v.total_market_cap_change_24h_pct = +g.market_cap_change_percentage_24h_usd.toFixed(2);
+        v.btc_dominance_pct = +g.market_cap_percentage.btc.toFixed(1);
+      } catch { /* optional source, often rate-limited */ }
+      if (Object.keys(v).length) mktCache = { at: now, v };
+    }
+    if (mktCache.v) Object.assign(out, mktCache.v);
+  } catch (e) { console.log(`market ctx skipped: ${e.message}`); }
+  try {
+    const k = await getJson(`https://api.mexc.com/api/v3/klines?symbol=${symbol}&interval=1d&limit=8`);
+    if (k.length >= 8) out.coin_change_7d_pct = +(((+k[7][4] - +k[0][4]) / +k[0][4]) * 100).toFixed(2);
+  } catch { /* skip */ }
+  return out;
+}
+
 const AI_SYSTEM = [
   "You are the final reviewer inside a rule-based crypto signal bot. The rules already found this long setup; you only judge it from the data given.",
-  "Data: the bot's own trend numbers (1h, 4h, 24h change, 15m regime, ADX, RSI, volume vs average, EMA200 side), its own past results for this setup, and recent headlines.",
+  "Data: the bot's own trend numbers (1h, 4h, 24h change, 15m regime, ADX, RSI, volume vs average, EMA200 side), its own past results for this setup, live whole-market context (how many top coins are red, average and BTC 24h change, total market cap change, BTC dominance, this coin's 7-day move), and recent headlines.",
   "Reply in exactly this form, under 45 words, plain English for a beginner:",
-  "<STRONG|OK|CAUTION> - trend: <one short clause>. news: <one short clause, or 'nothing big'>. watch: <one thing>.",
-  "CAUTION if the 4h or 24h trend fights the trade, past results for this setup are losing, or a headline is a clear risk. Never invent numbers or news. No promises.",
+  "<STRONG|OK|CAUTION> - trend: <coin and whole market, one short clause>. news: <one short clause, or 'nothing big'>. watch: <one thing>.",
+  "CAUTION if the 4h or 24h trend fights the trade, most top coins are falling hard, past results for this setup are losing, or a headline is a clear risk. Never invent numbers or news. No promises.",
 ].join(" ");
 export const GROQ_MODEL = "openai/gpt-oss-120b";
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("ai timeout")), ms))]);
@@ -245,8 +278,9 @@ export async function scan(env, pairs = allPairs(env)) {
     const ins = await D.insert({ ...s, sent: ok });
     if (ins && ins.length && ok) {
       const ctx = aiContext(s, d5, d15);
-      const [rec, news] = await Promise.all([D.record(s.setup, sym).catch(() => null), headlines(sym)]);
+      const [rec, news, mkt] = await Promise.all([D.record(s.setup, sym).catch(() => null), headlines(sym), marketContext(sym)]);
       if (rec) ctx.bot_track_record = rec;
+      if (Object.keys(mkt).length) ctx.market_now = mkt;
       ctx.headlines_last_6h = news.length ? news : ["none matched"];
       out.push({ html: formatAlert(s, balance, await aiRead(env, ctx)) });
       sent++;
@@ -295,6 +329,7 @@ export default {
       await Promise.all(Object.entries(urls).map(async ([k, u]) => {
         try { const r = await fetch(u); res[k] = r.status; } catch (e) { res[k] = e.message; }
       }));
+      if (url.searchParams.get("mkt")) { const t0 = Date.now(); res.market = await marketContext("SOLUSDT"); res.market_ms = Date.now() - t0; }
       if (url.searchParams.get("ai")) {
         const m = [{ role: "user", content: "Reply with the single word OK." }];
         for (const [n, f] of [["groq", groqRead], ["workers_ai", cfRead]]) {
