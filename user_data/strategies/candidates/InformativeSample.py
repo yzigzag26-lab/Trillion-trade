@@ -1,6 +1,7 @@
 
 # --- Do not remove these libs ---
 from freqtrade.strategy import IStrategy, merge_informative_pair
+from freqtrade.optimize.space import SKDecimal
 from typing import Dict, List
 from functools import reduce
 from pandas import DataFrame
@@ -130,3 +131,11 @@ class InformativeSample(IStrategy):
             ),
             'exit_long'] = 1
         return dataframe
+
+
+    class HyperOpt:
+        """M4-only bounded stoploss search space; entry/exit logic is unchanged."""
+
+        @staticmethod
+        def stoploss_space():
+            return [SKDecimal(-0.08, -0.02, decimals=3, name="stoploss")]
