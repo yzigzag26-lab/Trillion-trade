@@ -1,6 +1,10 @@
 import numpy as np
 import pandas as pd
-import pytest
+import math
+
+
+def approx(a, b):
+    return math.isclose(a, b, rel_tol=1e-6, abs_tol=1e-12)
 
 from scanner import journal
 from scanner.setups import Signal, size_for, ROUND_TRIP_FEE, add_5m, add_15m, check, regime_at
@@ -33,16 +37,16 @@ def test_still_open_then_expires():
 
 
 def test_pnl_includes_fees():
-    assert journal.pnl_after_fees(100, 100) == pytest.approx(-ROUND_TRIP_FEE)
+    assert approx(journal.pnl_after_fees(100, 100), -ROUND_TRIP_FEE)
 
 
 def test_sizing_risks_one_percent_and_caps_at_balance():
     s = Signal("X", "range_bounce", "range", 0, 100.0, 99.0, 102.0, 1, "")
     risk, notional = size_for(s, 1000)
-    assert risk == pytest.approx(10)
-    assert notional == pytest.approx(1000)  # 10/1 * 100 = 1000, capped at balance
+    assert approx(risk, 10)
+    assert approx(notional, 1000)  # 10/1 * 100 = 1000, capped at balance
     s2 = Signal("X", "range_bounce", "range", 0, 100.0, 90.0, 120.0, 1, "")
-    assert size_for(s2, 1000)[1] == pytest.approx(100)
+    assert approx(size_for(s2, 1000)[1], 100)
 
 
 def test_journal_dedup(tmp_path):
