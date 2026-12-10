@@ -25,7 +25,7 @@ npx wrangler deploy
 ```
 
 Then open `https://signal-scanner.<your-subdomain>.workers.dev/health`.
-`"ok": true` means Cloudflare can read prices. `"using"` says which feed answered: Binance's public feed first, then MEXC, then OKX. From Cloudflare, Binance (403/451) and OKX (429) were blocked on 2026-12-10, so MEXC does the work. Each alert also carries a short "AI read" from Cloudflare Workers AI (free allowance, no key); if AI fails, the alert still goes out. If both fail, the bot sends a "DATA DOWN" Telegram message at most once an hour.
+`"ok": true` means Cloudflare can read prices. `"using"` says which feed answered: Binance's public feed first, then MEXC, then OKX. From Cloudflare, Binance (403/451) and OKX (429) were blocked on 2026-12-10, so MEXC does the work. Each alert also carries a short "AI read": Groq first (Worker secret GROQ_API_KEY), Cloudflare Workers AI as backup; if AI fails, the alert still goes out. If both fail, the bot sends a "DATA DOWN" Telegram message at most once an hour.
 
 Change `BALANCE` in `wrangler.toml` to what you trade with (default 3 USDT) and run `npx wrangler deploy` again.
 

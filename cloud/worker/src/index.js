@@ -113,20 +113,37 @@ export function aiContext(s, d5, d15) {
     above_ema200_15m: d15.close[m] > d15.ema200[m],
   };
 }
+const AI_SYSTEM = "You review crypto spot long signals for a beginner trader. Reply in plain English, max 2 short sentences, under 40 words: say if the numbers support the trade or look risky, and the one thing to watch. No hype, no promises, no financial-advice disclaimers. Only use the numbers given.";
+export const GROQ_MODEL = "openai/gpt-oss-120b";
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("ai timeout")), ms))]);
+
+async function groqRead(env, messages) {
+  const r = await withTimeout(fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: { authorization: `Bearer ${env.GROQ_API_KEY}`, "content-type": "application/json" },
+    body: JSON.stringify({ model: GROQ_MODEL, messages, max_tokens: 300, temperature: 0.2, reasoning_effort: "low" }),
+  }), 8000);
+  if (!r.ok) throw new Error(`groq ${r.status} ${(await r.text()).slice(0, 120)}`);
+  return (await r.json())?.choices?.[0]?.message?.content;
+}
+async function cfRead(env, messages) {
+  const r = await withTimeout(env.AI.run(AI_MODEL, { messages, max_tokens: 90, temperature: 0.2 }), 8000);
+  return r?.response ?? r?.choices?.[0]?.message?.content;
+}
+
+// Groq first (owner's key), Cloudflare Workers AI as backup. Never blocks the alert.
 export async function aiRead(env, ctx) {
-  if (!env.AI) return "";
-  try {
-    const run = env.AI.run(AI_MODEL, {
-      max_tokens: 90, temperature: 0.2,
-      messages: [
-        { role: "system", content: "You review crypto spot long signals for a beginner trader. Reply in plain English, max 2 short sentences, under 40 words: say if the numbers support the trade or look risky, and the one thing to watch. No hype, no promises, no financial-advice disclaimers. Only use the numbers given." },
-        { role: "user", content: JSON.stringify(ctx) },
-      ],
-    });
-    const r = await Promise.race([run, new Promise((_, no) => setTimeout(() => no(new Error("ai timeout")), 8000))]);
-    const t = String(r?.response ?? r?.choices?.[0]?.message?.content ?? "").trim();
-    return t ? `\n\nAI read: ${t.slice(0, 300)}` : "";
-  } catch (e) { console.log(`ai read skipped: ${e.message}`); return ""; }
+  const messages = [{ role: "system", content: AI_SYSTEM }, { role: "user", content: JSON.stringify(ctx) }];
+  const tries = [];
+  if (env.GROQ_API_KEY) tries.push(["groq", groqRead]);
+  if (env.AI) tries.push(["workers-ai", cfRead]);
+  for (const [name, f] of tries) {
+    try {
+      const t = String((await f(env, messages)) ?? "").trim();
+      if (t) return `\n\nAI read: ${t.slice(0, 300)}`;
+    } catch (e) { console.log(`ai read ${name} skipped: ${e.message}`); }
+  }
+  return "";
 }
 
 export const allPairs = (env) => (env.PAIRS || "BTCUSDT,ETHUSDT,SOLUSDT,BNBUSDT,XRPUSDT").split(",");
@@ -220,7 +237,12 @@ export default {
       await Promise.all(Object.entries(urls).map(async ([k, u]) => {
         try { const r = await fetch(u); res[k] = r.status; } catch (e) { res[k] = e.message; }
       }));
-      if (url.searchParams.get("ai")) res.ai = await aiRead(env, { pair: "BTCUSDT", setup: "test", note: "connection test" });
+      if (url.searchParams.get("ai")) {
+        const m = [{ role: "user", content: "Reply with the single word OK." }];
+        for (const [n, f] of [["groq", groqRead], ["workers_ai", cfRead]]) {
+          try { res[n] = String(await f(env, m)).slice(0, 40); } catch (e) { res[n] = e.message; }
+        }
+      }
       return Response.json(res);
     }
     return new Response("Signal scanner. Signal only, no orders.", { status: 200 });
