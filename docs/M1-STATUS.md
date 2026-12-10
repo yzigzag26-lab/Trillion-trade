@@ -14,7 +14,7 @@ Hark Pro has supplied a ZIP archive that is reported to contain:
 
 **Important status distinction:** The archive has been reported as obtained, but its bytes have not yet been inspected by this repository or validated by Arena. Pair/timeframe coverage, exact date range, file format, UTC timestamps, duplicates, missing candles, candle alignment and data integrity remain **NOT VERIFIED** until the ZIP is made accessible to the build environment and checks are run.
 
-The planned workflow is to retain a private persistent copy (Supabase Storage is the proposed destination, subject to project/bucket setup and storage-limit checks), then extract/convert the files into Freqtrade's expected local data layout. The dataset itself must not be committed to Git.
+The planned workflow is to retain a private persistent copy (Supabase Storage is the proposed destination, subject to project/bucket setup and storage-limit checks), then extract/convert the files into Freqtrade's expected local data layout. The dataset itself must not be committed to Git. The 15m and 1h files are intended for regime evaluation: 15m is the defined primary regime classifier, while the exact 1h higher-timeframe confirmation rule remains to be specified and tested before implementation.
 
 ## Existing M1 foundation
 
