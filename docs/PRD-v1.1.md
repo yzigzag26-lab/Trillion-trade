@@ -42,7 +42,7 @@ The MVP intentionally narrows the broader product vision. It does not attempt to
 | Pair list | BTC/USDT, ETH/USDT, SOL/USDT, BNB/USDT, XRP/USDT |
 | Pair selection | Static list for v1; dynamic top-five ranking deferred |
 | Main timeframe | 5m |
-| Context timeframe | 15m informative timeframe |
+| Regime context | 15m primary regime filter plus 1h higher-timeframe context; detailed 1h confirmation rules must be specified and tested before implementation |
 | 1m timeframe | Deferred; not used in v1 |
 | Market type | Spot only |
 | Futures | Deferred to v2; no futures signals in v1 |
@@ -82,7 +82,7 @@ The 1% per-trade, 3 open-position and 3% daily-stop settings are **MVP paper-sim
 
 ### FR-03 — ScalpConsensus
 - Implement one combined strategy class named `ScalpConsensus`.
-- Use the 15m EMA50/EMA200 and ADX regime filter.
+- Use 15m EMA50/EMA200 and ADX for the primary regime classification; use the supplied 1h candles as higher-timeframe regime context. Define and test the exact 1h confirmation rule before enabling it in strategy code.
 - Trend strategies may vote only in the trend regime.
 - Mean-reversion strategies may vote only in the range regime.
 - ADX above 25 is the trend state; ADX below 20 is the range state; values from 20 through 25 are a no-trade transition zone.
