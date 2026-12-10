@@ -1,73 +1,85 @@
-# M1 implementation status — Binance data and safe configuration
+# M1 status — Binance connectivity and safe Freqtrade runtime
 
 **Updated:** 10 December 2026  
-**Project source of truth:** Binance spot; Freqtrade/CCXT; dry-run only.
+**Source of truth:** this repository, especially this file and [CURRENT-STATUS-AND-HANDOFF.md](CURRENT-STATUS-AND-HANDOFF.md).  
+**MVP architecture:** Binance Spot + Freqtrade/CCXT + public market data + dry-run only.
 
-## Current data decision
+## Current position
 
-Binance remains the sole exchange/data venue for the MVP. The OKX/Kraken alternative-provider investigation is no longer required for the current historical-data task.
+M1 is **not complete**. The Freqtrade configuration and safety checks passed in a previous Arena Debian 12 environment, but Binance public API connectivity failed there and must be tested again in the intended build/runtime environment. Do not mark M1 complete based only on DNS resolution or a single successful HTTP request.
 
-Hark Pro has supplied a ZIP archive that is reported to contain:
-- Five pairs: BTC/USDT, ETH/USDT, SOL/USDT, BNB/USDT and XRP/USDT.
-- Three timeframes: 5m, 15m and 1h.
-- A 180-day historical window.
+M2 historical data preparation has advanced substantially: the 180-day Binance archive was inspected locally, and the Supabase Storage upload/extraction operation was reported completed on 10 December 2026. See the M2 section in [CURRENT-STATUS-AND-HANDOFF.md](CURRENT-STATUS-AND-HANDOFF.md). The actual stored objects still need end-to-end verification and integration into Freqtrade before M2 is signed off.
 
-**Important status distinction:** The archive has been reported as obtained, but its bytes have not yet been inspected by this repository or validated by Arena. Pair/timeframe coverage, exact date range, file format, UTC timestamps, duplicates, missing candles, candle alignment and data integrity remain **NOT VERIFIED** until the ZIP is made accessible to the build environment and checks are run.
+## Fixed architecture and safety boundaries
 
-The planned workflow is to retain a private persistent copy (Supabase Storage is the proposed destination, subject to project/bucket setup and storage-limit checks), then extract/convert the files into Freqtrade's expected local data layout. The dataset itself must not be committed to Git. The 15m and 1h files are intended for regime evaluation: 15m is the defined primary regime classifier, while the exact 1h higher-timeframe confirmation rule remains to be specified and tested before implementation.
+- Binance Spot is the only MVP exchange/data venue. Do not switch to Kraken or OKX for this task.
+- Public market-data endpoints only. No exchange account connection or API credentials are needed.
+- Keep `dry_run: true` in the active configuration at all times.
+- No live trading, live order execution, trading permissions, or withdrawal permissions.
+- Keep the five fixed pairs: BTC/USDT, ETH/USDT, SOL/USDT, BNB/USDT, XRP/USDT.
+- Main timeframe: 5m. Regime context: 15m and 1h.
+- Do not change strategy logic, risk parameters, milestone order, or architecture merely to work around connectivity.
+- Do not disable TLS verification, weaken security, or embed secrets in code, logs, GitHub, or prompts.
 
-## Existing M1 foundation
+## Prior environment evidence (historical; must be reproduced)
 
-The following results were reported from the earlier Arena-managed Debian 12 sandbox and remain historical environment evidence, not proof of a currently running service:
+The earlier Arena-managed Debian 12 sandbox reported:
 - Python 3.11.2; Freqtrade 2026.9; CCXT 4.5.97; TA-Lib 0.8.4.
 - Six configuration safety tests passed.
 - JSON syntax and Freqtrade show-config passed.
-- ScalpConsensus was discoverable with status OK.
+- `ScalpConsensus` strategy was discoverable with status OK.
+- DNS resolution for Binance succeeded.
+- Binance HTTPS/TLS connections were reset before an HTTP response; ticker, candles, market metadata and dry-run startup were consequently blocked.
 - Docker was unavailable in that sandbox.
-- The checked-in configuration uses Binance spot, the five fixed pairs, 5m timeframe and dry_run: true.
 
-## Network-access distinction
+These are historical results, not proof that the current environment behaves the same way.
 
-The earlier Arena sandbox could resolve Binance DNS but its HTTPS/TLS connections to Binance's public API were reset before an HTTP response. That prevented Arena from downloading historical data directly and prevented market metadata retrieval in that sandbox.
+## Required M1 work
 
-The externally supplied ZIP can bypass the need for Arena to download the **historical research window** from Binance. It does **not** establish that the eventual running Freqtrade service can reach Binance for fresh market data. Runtime public-API connectivity must still be verified in the intended deployment environment before dry-run operation can be accepted.
+Run tests from the actual intended Arena/cloud environment (or a newly provisioned equivalent if the old sandbox is unavailable). Record environment, date/time, commands, exit codes, and sanitized output.
 
-No API credentials, account endpoints, live orders, trading permissions or withdrawal permissions are required or permitted for this project.
+1. Inspect the current repository, configuration and dependency pins before making changes.
+2. Confirm DNS resolution for the Binance public API hostname.
+3. Test HTTPS/TLS without bypassing certificate verification.
+4. Test public endpoints:
+   - `https://api.binance.com/api/v3/ping`
+   - `https://api.binance.com/api/v3/time`
+   - public BTC/USDT ticker
+   - public historical klines/candles
+5. Test CCXT Binance market metadata retrieval.
+6. Test Freqtrade startup/market loading using the repository configuration.
+7. Confirm the active runtime configuration is Binance Spot and `dry_run: true`; verify all five pairs and the intended 5m timeframe.
+8. If any step fails, identify the failure layer (DNS, TLS, HTTP, endpoint, CCXT, Freqtrade, or environment policy). Do not silently switch exchange, disable TLS, or claim success from a partial test.
+9. Make only necessary, minimal changes. Explain each change and provide a diff.
+10. Save a reproducible M1 report and sanitized logs in the repository.
 
-## Current verification ledger
+## M1 verification ledger
 
-| Item | Status | Notes |
+| Check | Current status | Evidence / next action |
 |---|---|---|
-| Binance remains MVP exchange | **CONFIRMED DESIGN** | No exchange migration. |
-| Archive reportedly contains five pairs and 5m/15m/1h | **SUPPLIED — NOT VERIFIED** | Awaiting ZIP access and inspection. |
-| 180-day coverage | **NOT VERIFIED** | Must inspect actual timestamps for each pair/timeframe. |
-| Archive integrity and file format | **NOT VERIFIED** | Inspect ZIP and files before extraction. |
-| UTC consistency, duplicates and missing candles | **NOT VERIFIED** | Required dataset checks. |
-| Freqtrade configuration and strategy discovery | **PASSED IN PRIOR ARENA SESSION** | Historical result; rerun after integration if relevant. |
-| Six config safety tests | **PASSED IN PRIOR ARENA SESSION** | Historical result; rerun on current branch. |
-| Binance public API from prior Arena sandbox | **FAILED** | TLS connection reset before HTTP response. |
-| Binance public API from intended runtime host | **NOT TESTED** | Required for fresh market data and runtime operation. |
-| Historical dataset ingested into Freqtrade | **NOT TESTED** | Awaiting archive transfer and validation. |
-| Backtesting and holdout evaluation | **NOT TESTED** | Must follow data validation. |
-| Dry-run service running successfully | **NOT VERIFIED** | Prior startup was blocked by market metadata access. |
-| Telegram runtime | **NOT TESTED** | Later milestone. |
-| Supabase persistent copy | **PLANNED, NOT CONFIGURED** | Private bucket/project and access method still need setup. |
+| Binance is the sole MVP exchange | CONFIRMED DESIGN | No exchange change. |
+| Five fixed pairs / 5m configuration | PASSED IN PRIOR ARENA SESSION | Recheck active runtime config. |
+| `dry_run: true` | PASSED IN PRIOR ARENA SESSION | Reconfirm from active runtime config. |
+| Six configuration safety tests | PASSED IN PRIOR ARENA SESSION | Rerun on current branch/environment. |
+| Strategy discovery | PASSED IN PRIOR ARENA SESSION | Recheck if dependencies/config change. |
+| Binance DNS | PASSED IN PRIOR ARENA SESSION | Retest and record. |
+| Binance HTTPS/TLS | FAILED IN PRIOR ARENA SESSION | Diagnose in intended environment. |
+| Binance ping/time/ticker/klines | BLOCKED IN PRIOR ARENA SESSION | Test each endpoint independently. |
+| CCXT market metadata | FAILED/BLOCKED IN PRIOR ARENA SESSION | Must succeed. |
+| Freqtrade market load/startup | NOT VERIFIED | Must succeed with dry-run config. |
+| Intended runtime public API connectivity | NOT VERIFIED | Required exit evidence. |
 
-## Next actions
+## M1 exit gate
 
-1. Make the ZIP available to the Arena build environment through the agreed private storage/transfer path.
-2. Inspect archive listing and file formats before extraction.
-3. Verify all five pairs and all three timeframes, including actual 180-day coverage.
-4. Check UTC timestamps, duplicate rows, missing intervals, OHLCV validity and 5m/15m/1h alignment.
-5. Preserve the chronological 120-day research / 60-day untouched holdout split.
-6. Integrate validated files into Freqtrade's expected local data directory.
-7. Run configuration/data checks, then strategy research and backtesting.
-8. Separately verify fresh Binance public market-data connectivity from the intended runtime environment before claiming the dry-run service works.
+M1 may be marked complete only when:
+- Freqtrade can reach Binance public market data from the intended runtime environment;
+- CCXT market metadata and required market loading work;
+- the active configuration is reviewed and confirms Binance Spot, the five fixed pairs, 5m and `dry_run: true`;
+- configuration/safety tests pass;
+- reproducible logs and a completion report are committed.
 
-## Safety and scope
+A successful ping alone is insufficient. No account credentials or private exchange endpoints are part of acceptance.
 
-- Keep dry_run: true at all times.
-- Binance public market data only; no account connection or exchange credentials.
-- No live trading, order execution, trading permissions or withdrawal permissions.
-- Preserve the five-pair spot-only MVP, strategy validation gates, risk controls and milestone order.
-- Do not mark dataset validation, backtesting, Telegram or runtime milestones complete without reproducible evidence.
+## Next
+
+Complete M1 and M2 as a bounded handoff task, following [CURRENT-STATUS-AND-HANDOFF.md](CURRENT-STATUS-AND-HANDOFF.md). Do not begin M3 strategy research/backtesting until the M1 and M2 exit gates are evidenced and reviewed.
