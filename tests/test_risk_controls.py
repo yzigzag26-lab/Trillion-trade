@@ -13,7 +13,7 @@ REQS = (ROOT / "requirements-m1.txt").read_text(encoding="utf-8")
 
 def _load_risk_fn():
     tree = ast.parse(STRATEGY_SRC)
-    keep = [n for n in tree.body if isinstance(n, ast.Assign) or (isinstance(n, ast.FunctionDef) and n.name == "risk_based_stake")]
+    keep = [n for n in tree.body if (isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant)) or (isinstance(n, ast.FunctionDef) and n.name == "risk_based_stake")]
     ns: dict = {}
     exec(compile(ast.Module(body=keep, type_ignores=[]), "risk", "exec"), ns)
     return ns
