@@ -1,5 +1,6 @@
 # --- Do not remove these libs ---
 from freqtrade.strategy import IStrategy
+from freqtrade.optimize.space import SKDecimal
 from pandas import DataFrame
 import talib.abstract as ta
 import freqtrade.vendor.qtpylib.indicators as qtpylib
@@ -59,3 +60,11 @@ class AdxSmas(IStrategy):
             ),
             'exit_long'] = 1
         return dataframe
+
+
+    class HyperOpt:
+        """M4-only bounded stoploss search space; entry/exit logic is unchanged."""
+
+        @staticmethod
+        def stoploss_space():
+            return [SKDecimal(-0.08, -0.02, decimals=3, name="stoploss")]
